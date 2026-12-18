@@ -7,7 +7,8 @@ the Kitty shop or pay them out as cash. The cat jar fills with coins and hearts 
 starred as the goal.
 
 - Activities pay **per hour** (logged in 15-minute steps) or **each time**, for today, yesterday
-  or 2 days ago. Out of the box a bike ride is 25 points an hour, so a 2-hour ride earns 50 points.
+  or 2 days ago. It starts with Bike ride (25 an hour, so a 2-hour ride earns 50), Empty school bag
+  (5), Did art (10), Running club (15) and Walking (20 an hour). Change them in Settings.
 - The shop starts with kitty and anime rewards (plushies, anime books and manga, a cat ear
   headband, a cat café visit and more), cheapest first. Rename, reprice or delete any of them.
 - **Points for $1** sets the cash rate (20 by default, so 50 points is worth $2.50).
@@ -38,3 +39,23 @@ whoever changed them last. Only the emails on the list can open the cafe, and ei
 or remove people there.
 
 Open `index.html` in a browser, or serve the folder with GitHub Pages. No build step and no server: everything is in that one file.
+
+## Her own view and wish list
+
+Once the cafe is shared, Settings → **Her own view** → **Make her link** gives a private link
+(`…/lkc/?kid=…`) for her iPad or phone. Her page shows her paw points and what they're worth, the
+kitty jar, the treats and what she did, all read-only, plus **My wish list**, where she adds things
+she'd love with a picture and why. No sign-in: the link's long random key is what lets her in, so
+only share it with her. **Turn off her link** stops it at once.
+
+Her wishes show on your page under her wish list: **Put in shop** (you set the price, and it
+becomes a reward), **Seen ♡**, or ✕ to remove. She sees each wish's status.
+
+The rules for her page are the `kidviews` part of `firestore.rules`; paste the whole file into the
+Firebase console again when it changes.
+
+## iPad, phone and computer
+
+It's one page that fits any screen. Open https://asciikat.github.io/lkc/ and use the browser's
+**Add to Home Screen** (iPad and iPhone: Share → Add to Home Screen; Android: ⋮ → Add to Home
+screen; computer: the install icon in the address bar) to get a Kitty Cafe app icon.
