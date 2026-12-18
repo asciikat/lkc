@@ -31,5 +31,20 @@ service cloud.firestore {
         && request.resource.data.members is list
         && request.resource.data.members.size() <= 10;
     }
+    // Her own view: a read-only summary the grown-ups' app writes. The document id is a long
+    // random key that only her link carries. Without signing in she can read it and change only
+    // her wish list; the cafe's members can change everything or delete it.
+    function cafeMembers(cafe) {
+      return get(/databases/$(database)/documents/cafes/$(cafe)).data.members;
+    }
+    match /kidviews/{key} {
+      allow get: if true;
+      allow create: if isMember(cafeMembers(request.resource.data.cafe));
+      allow update: if isMember(cafeMembers(resource.data.cafe))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wishes'])
+            && request.resource.data.wishes is list
+            && request.resource.data.wishes.size() <= 40);
+      allow delete: if isMember(cafeMembers(resource.data.cafe));
+    }
   }
 }

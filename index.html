@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Kitty Cafe</title>
-<meta name="claude:search" content="A cute pastel kitty-themed rewards tracker a parent keeps for their kid: log what the kid did, like a bike ride or reading time, to add paw points, then trade points for cash or gifts. A kawaii cat jar with sparkly anime eyes fills with coins and hearts toward the goal reward. Settings set points per hour or per job, the points-to-dollars rate and the reward shop. Also called a chore chart, allowance tracker or reward chart.">
+<meta name="claude:search" content="A cute pastel kitty-themed rewards tracker a parent keeps for their kid, with a view-only page and wish list for the kid: log what the kid did, like a bike ride or reading time, to add paw points, then trade points for cash or gifts. A kawaii cat jar with sparkly anime eyes fills with coins and hearts toward the goal reward. Settings set points per hour or per job, the points-to-dollars rate and the reward shop. Also called a chore chart, allowance tracker or reward chart.">
+<meta name="theme-color" content="#ffc8dd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kitty Cafe">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -74,6 +81,18 @@ header.band{padding-bottom:0}
 .when{display:flex;gap:8px}.when button{flex:1;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft);padding:4px}.when button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .x{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--soft);padding:0;width:44px}
 [hidden]{display:none!important}
+.kid .po{display:none!important}
+body:not(.kid) .ko{display:none!important}
+.kid .cols{grid-template-columns:minmax(0,1fr)}
+.wish .st{font-size:14px;font-weight:800;color:#b0127a}
+.icons{display:flex;flex-wrap:wrap;gap:8px}
+.icons button{font-size:26px;width:52px;height:52px;padding:0;background:var(--card);box-shadow:inset 0 0 0 2px var(--soft)}
+.icons button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent);background:#ffe3f0}
+#wishForm{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:16px;display:grid;gap:12px;margin-top:16px;max-width:640px}
+#wishForm label{display:grid;gap:4px;font-weight:800;font-size:15px}
+#wishBand .grid{margin-top:16px}
+.wish{background:var(--card)!important;color:var(--ink)!important;border-color:var(--ink)!important;box-shadow:0 5px 0 var(--accent)!important}
+.wish .why{font-size:15px;color:var(--muted)}
 .hdr{display:flex;gap:10px;align-items:center}
 #cloud{background:var(--card)}
 .empty{background:var(--card);border-radius:16px;padding:16px;color:var(--muted)}
@@ -118,7 +137,7 @@ header.band{padding-bottom:0}
 <body>
 <header class="band"><div class="wrap top">
   <h1 id="title">Little Kitty Cafe</h1>
-  <span class="hdr"><span class="pill" id="cloud" hidden></span><button class="ghost" id="openParent">Settings</button></span>
+  <span class="hdr"><span class="pill" id="cloud" hidden></span><button class="ghost po" id="openParent">Settings</button></span>
 </div></header>
 
 <main>
@@ -130,20 +149,35 @@ header.band{padding-bottom:0}
     <div class="lvl"><span id="lvlName">Tiny kitten</span> · level <span id="lvlNum">1</span></div>
     <div class="bar" aria-hidden="true"><i id="lvlBar" style="width:0"></i></div>
     <p class="muted" id="lvlNext" style="margin:4px 0 0;font-size:15px"></p>
-    <h3 style="margin-top:22px" id="didQ">What did she do?</h3>
-    <div class="acts" id="acts"></div>
+    <h3 style="margin-top:22px" id="didQ" class="po">What did she do?</h3>
+    <div class="acts po" id="acts"></div>
+    <p class="ko" id="kidHello" style="margin:20px 0 0;font-weight:800;font-size:19px"></p>
   </div>
 </div></section>
 
 <div class="blocks" aria-hidden="true"></div><section class="band shop"><div class="wrap">
   <h2>Kitty shop</h2>
-  <p class="muted" style="margin:6px 0 0">Tap Give it to spend points on a treat, or pay points out as cash. The star picks the goal the kitty jar saves for.</p>
+  <p class="muted po" style="margin:6px 0 0">Tap Give it to spend points on a treat, or pay points out as cash. The star picks the goal the kitty jar saves for.</p>
+  <p class="muted ko" style="margin:6px 0 0">Save your paw points for these treats. When you have enough, ask a grown-up!</p>
   <div class="grid" id="shop"></div>
 </div></section>
 
+<section class="band" id="wishBand" hidden><div class="wrap">
+  <h2 id="wishT">Wish list</h2>
+  <p class="muted" id="wishSub" style="margin:6px 0 0"></p>
+  <form id="wishForm" class="ko" autocomplete="off">
+    <span style="font-weight:800;font-size:15px">Pick a picture</span>
+    <div class="icons" id="wIcons"></div>
+    <label>What would you love?<input id="wName" maxlength="40" placeholder="A bunny plushie" required></label>
+    <label>Why do you love it? (you can skip this)<input id="wWhy" maxlength="80" placeholder="It is so soft and has a bow"></label>
+    <button class="hot" id="wGo" type="submit">Add to my wish list</button>
+  </form>
+  <div class="grid" id="wishes"></div>
+</div></section>
+
 <section class="band"><div class="wrap cols">
-  <div><h2>History</h2><ul class="list" id="hist"></ul></div>
-  <div><h2>So far</h2><div class="stats" id="week"></div></div>
+  <div><h2 id="histT">History</h2><ul class="list" id="hist"></ul></div>
+  <div class="po"><h2>So far</h2><div class="stats" id="week"></div></div>
 </div></section>
 </main>
 
@@ -164,6 +198,15 @@ header.band{padding-bottom:0}
   <div class="step"><button id="cMinus" aria-label="Less">−</button><output id="cAmt"></output><button id="cPlus" aria-label="More">+</button></div>
   <div class="preview" id="cPrev"></div>
   <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="cashGo">Pay it out</button></div>
+</div></div>
+
+<!-- wish to shop dialog -->
+<div class="ov" id="wsOv" role="dialog" aria-modal="true" aria-labelledby="wsT"><div class="box">
+  <div class="big" id="wsIc"></div>
+  <h2 id="wsT" style="text-align:center"></h2>
+  <label style="display:grid;gap:4px;font-weight:800">Price in paw points<input id="wsCost" type="number" min="1" step="1" inputmode="numeric"></label>
+  <p class="preview" id="wsPrev" style="margin:0"></p>
+  <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="wsGo">Put it in the shop</button></div>
 </div></div>
 
 <!-- message dialog -->
@@ -194,6 +237,14 @@ header.band{padding-bottom:0}
       <p class="note" style="margin:0">Send the invite link to the person you added. They open it, tap Settings, and sign in with that Google email.</p>
       <input id="famLink" readonly aria-label="Invite link" hidden>
     </div>
+  </div>
+
+  <div class="pp" id="kidBox" hidden>
+    <h2>Her own view</h2>
+    <p style="margin:0" id="kidStatus"></p>
+    <div class="btns"><button class="hot" id="kidMake">Make her link</button><button id="kidCopy">Copy her link</button><button class="ghost" id="kidOff">Turn off her link</button></div>
+    <input id="kidLink" readonly aria-label="Her link" hidden>
+    <p class="note" style="margin:0">Open her link on her iPad or phone, then use Share → Add to Home Screen so it opens like an app. She sees her paw points, the treats and what she did, and can add to her wish list. She can't change any points. Anyone with the link can see her page, so only share it with her.</p>
   </div>
 
   <div class="pp">
@@ -254,15 +305,14 @@ const KITTY=[
   {id:'k9',icon:'🧋',name:'Bubble tea trip',cost:120},
   {id:'k10',icon:'😺',name:'Kitty pajamas',cost:500},
   {id:'k11',icon:'☕',name:'Cat café visit',cost:600}];
+const ACTS=[
+  {id:'b1',icon:'🚲',name:'Bike ride',pts:25,unit:'hour'},
+  {id:'b2',icon:'🎒',name:'Empty school bag',pts:5,unit:'time'},
+  {id:'b3',icon:'🎨',name:'Did art',pts:10,unit:'time'},
+  {id:'b4',icon:'🏃',name:'Running club',pts:15,unit:'time'},
+  {id:'b5',icon:'🚶',name:'Walking',pts:20,unit:'hour'}];
 const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),
- acts:[
-  {id:'a1',icon:'🚲',name:'Bike ride',pts:25,unit:'hour'},
-  {id:'a2',icon:'📚',name:'Reading',pts:20,unit:'hour'},
-  {id:'a3',icon:'🎹',name:'Practice music',pts:30,unit:'hour'},
-  {id:'a4',icon:'🧹',name:'Tidy my room',pts:15,unit:'time'},
-  {id:'a5',icon:'🍽️',name:'Help with dishes',pts:10,unit:'time'},
-  {id:'a6',icon:'🐕',name:'Walk the dog',pts:10,unit:'time'},
-  {id:'a7',icon:'✏️',name:'Homework done',pts:10,unit:'time'}],
+ acts:ACTS.map(x=>({...x})),actsV:2,
  rewards:[
   {id:'r1',icon:'🍦',name:'Ice cream trip',cost:60},
   {id:'r5',icon:'🌸',name:'Kitty sticker pack',cost:50},
@@ -279,9 +329,13 @@ if(hotData&&hotData.v)S=hotData;
 if(!S||!S.v)S=fresh();
 function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New building set'){r.name='Giant kitty plushie';r.icon='🐱'}if(r.id==='r3'&&r.name==='Pick movie night')r.name='Anime movie night'}
   if(d.kitty!==2&&Array.isArray(d.rewards)){for(const k of KITTY)if(!d.rewards.some(r=>r.id===k.id))d.rewards.push({...k});d.kitty=2}
+  if(d.actsV!==2&&Array.isArray(d.acts)){d.acts=ACTS.map(x=>({...x}));d.actsV=2;d.cfgAt=Date.now()}
   return d}
 kittify(S);
 let db=null,docRef=null,remoteReady=false;
+const KID=(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
+if(KID)document.body.classList.add('kid');
+const K={key:'',unsub:null,wishes:[],last:'',t:0,icon:'🧸'};
 const F={cfg:window.LKC_FIREBASE,auth:null,user:null,ref:null,unsub:null,ready:false,t:0,members:[],cafe:null,state:'off'};
 S.gone=S.gone||[];
 
@@ -312,9 +366,7 @@ function save(cfg){
 window.claude?.hot?.snapshot?.(()=>S);
 
 // ---------- jar ----------
-function drawJar(){
-  const goal=S.rewards.find(r=>r.id===S.goal);
-  const have=Math.max(0,avail());
+function drawJar(goal=S.rewards.find(r=>r.id===S.goal),have=Math.max(0,avail())){
   const p=goal?Math.min(1,have/Math.max(1,goal.cost)):Math.min(1,have/500);
   const top=96,bot=322,h=(bot-top)*p,y=bot-h;
   let coins='';
@@ -359,6 +411,9 @@ function drawJar(){
 }
 
 // ---------- render ----------
+function setLevel(life){const lv=Math.floor(life/STEP);
+  $('lvlName').textContent=LV[Math.min(lv,LV.length-1)];$('lvlNum').textContent=lv+1;
+  $('lvlBar').style.width=((life%STEP)/STEP*100)+'%';$('lvlNext').textContent=`${STEP-life%STEP} more points to level ${lv+2}`}
 const ago=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.toDateString();const y=new Date(n);y.setDate(n.getDate()-1);
   const tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   return same?'Today '+tm:(d.toDateString()===y.toDateString()?'Yesterday '+tm:d.toLocaleDateString([], {month:'short',day:'numeric'}))};
@@ -375,11 +430,7 @@ function render(){
   const b=balance(),a=avail();
   $('bal').textContent=a;
   $('dol').textContent=usd(a);
-  const life=lifetime(),lv=Math.floor(life/STEP);
-  $('lvlName').textContent=LV[Math.min(lv,LV.length-1)];
-  $('lvlNum').textContent=lv+1;
-  $('lvlBar').style.width=((life%STEP)/STEP*100)+'%';
-  $('lvlNext').textContent=`${STEP-life%STEP} more points to level ${lv+2}`;
+  const life=lifetime();setLevel(life);
   $('acts').innerHTML=S.acts.map(x=>`<button class="act" data-act="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${x.pts} points ${x.unit==='hour'?'an hour':'each time'}</small></button>`).join('')||'<p class="empty">Add activities in Settings.</p>';
   const rate=Math.max(1,S.rate);
   $('shop').innerHTML=S.rewards.slice().sort((x,y)=>x.cost-y.cost).map(r=>{
@@ -396,6 +447,8 @@ function render(){
   $('week').innerHTML=[[week+' pts','Earned since Monday, '+usd(week)],[life+' pts','Earned all time'],[treats+' pts','Spent on treats'],[usd(paid),'Paid out in cash']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
   drawJar();
   if($('parent').classList.contains('on'))renderParent();
+  if(F.ready){kidWatch();kidSchedule()}
+  renderWishes();
 }
 
 // ---------- overlays ----------
@@ -479,7 +532,7 @@ $('openParent').onclick=()=>{renderParent(true);$('parent').classList.add('on');
 function closeParent(){$('parent').classList.remove('on');render()}
 $('closeParent').onclick=closeParent;
 function renderParent(full){
-  renderFam();
+  renderFam();renderKidBox();
   if(!full)return;
   $('edActs').innerHTML=S.acts.map(a=>`<div class="ed" data-id="${esc(a.id)}"><input class="e" data-f="icon" value="${esc(a.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(a.name)}" aria-label="Activity name" maxlength="30"><input class="n" data-f="pts" type="number" min="0" step="1" value="${a.pts}" aria-label="Points"><select class="u" data-f="unit" aria-label="Per"><option value="hour"${a.unit==='hour'?' selected':''}>per hour</option><option value="time"${a.unit==='time'?' selected':''}>each time</option></select><button data-del aria-label="Delete ${esc(a.name)}">✕</button></div>`).join('');
   $('edRw').innerHTML=S.rewards.map(r=>`<div class="ed r" data-id="${esc(r.id)}"><input class="e" data-f="icon" value="${esc(r.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(r.name)}" aria-label="Reward name" maxlength="30"><input class="n" data-f="cost" type="number" min="1" step="1" value="${r.cost}" aria-label="Cost in points"><button data-del aria-label="Delete ${esc(r.name)}">✕</button></div>`).join('');
@@ -545,7 +598,7 @@ function tick(){
 }
 
 // ---------- online storage (claude artifact db), when available ----------
-render();
+if(!KID)render();
 // ---------- family sharing (Firebase), on the GitHub Pages copy ----------
 // One document per cafe in cafes/{id}: {members:[emails], state, updatedAt, by}.
 // Two phones can change it at once: history entries are merged by id, deletions travel
@@ -675,10 +728,117 @@ $('famCopy').onclick=async()=>{
   const t=$('famLink').value;
   try{await navigator.clipboard.writeText(t);toast('Invite link copied')}catch(e){$('famLink').hidden=false;$('famLink').select();toast('Copy the link in the box')}
 };
-famInit();
+
+// ---------- her own view (kidviews/{key}) and her wish list ----------
+// The parents' app writes a read-only summary to kidviews/{key}; the key is a long random id
+// that only her link carries. Her page reads that summary and may change only its wish list.
+const kdb=()=>firebase.firestore().collection('kidviews');
+const ST={new:'Sent to your grown-ups 💌',seen:'Your grown-ups saw this ♡',shop:'In the shop!'};
+function kidSummary(){
+  const g=S.rewards.find(r=>r.id===S.goal),pick=({name,icon,cost})=>({name,icon,cost});
+  return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),
+    goal:g?pick(g):null,rewards:S.rewards.map(pick),
+    recent:S.log.filter(e=>e.status==='ok').slice(0,15).map(({id,t,type,name,icon,qty,unit,pts,status})=>({id,t,type,name,icon,qty,unit,pts,status}))}));
+}
+function kidSchedule(){if(!S.kidKey||!F.ready)return;const j=JSON.stringify(kidSummary());if(j===K.last)return;clearTimeout(K.t);K.t=setTimeout(()=>kidPush(j),900)}
+async function kidPush(j){if(!F.ready||!S.kidKey)return;try{await kdb().doc(S.kidKey).update({...JSON.parse(j),updatedAt:Date.now()});K.last=j}catch(e){}}
+function kidWatch(){
+  if(K.key===(S.kidKey||''))return;
+  if(K.unsub)K.unsub();K.unsub=null;K.key=S.kidKey||'';K.wishes=[];K.last='';
+  if(!K.key){renderWishes();return}
+  K.unsub=kdb().doc(K.key).onSnapshot(x=>{K.wishes=x.exists?(x.data().wishes||[]):[];renderWishes();renderKidBox()},()=>{});
+}
+function kidLink(){return location.origin+location.pathname+'?kid='+(S.kidKey||'')}
+function renderKidBox(){
+  if(!F.cfg)return;
+  $('kidBox').hidden=!F.ready;
+  const on=!!S.kidKey;
+  $('kidStatus').textContent=on?`Her link is on.${K.wishes.length?` ${K.wishes.length} wish${K.wishes.length===1?'':'es'} on her list.`:''}`:'Make a link just for her: she sees her points and can ask for things on a wish list.';
+  $('kidMake').hidden=on;$('kidCopy').hidden=!on;$('kidOff').hidden=!on;
+  $('kidLink').value=on?kidLink():'';
+}
+$('kidMake').onclick=async()=>{
+  if(!F.ready)return;$('kidMake').disabled=true;
+  try{const ref=kdb().doc();await ref.set({...kidSummary(),wishes:[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();toast('Her link is ready. Copy it and open it on her iPad.')}
+  catch(e){toast("Couldn't make it: "+((e&&e.code)||'error'))}
+  $('kidMake').disabled=false;
+};
+$('kidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kidLink());toast('Her link is copied')}catch(e){$('kidLink').hidden=false;$('kidLink').select();toast('Copy the link in the box')}};
+$('kidOff').onclick=()=>message('🔒','Turn off her link?','Her page and wish list stop working. You can make a new link any time.',[{t:'Keep it',hot:1},{t:'Turn it off',fn:async()=>{
+  try{await kdb().doc(S.kidKey).delete()}catch(e){}S.kidKey='';save(1);kidWatch();renderKidBox();toast('Her link is off')}}]);
+async function wishEdit(key,fn){await firebase.firestore().runTransaction(async t=>{const ref=kdb().doc(key);const s=await t.get(ref);if(!s.exists)throw{code:'gone'};t.update(ref,{wishes:fn(s.data().wishes||[])})})}
+function renderWishes(list){
+  const kid=!!KID,w=(list||(kid?K.wishes:K.wishes))||[];
+  const show=kid?!!K.key:!!(F.ready&&S.kidKey);
+  $('wishBand').hidden=!show;if(!show)return;
+  const name=(kid?K.name:S.kid.trim())||'';
+  $('wishT').textContent=kid?'My wish list':(name?`${name}'s wish list`:'Her wish list');
+  $('wishSub').textContent=kid?'Add things you would love. Your grown-ups will see them.':(w.length?'Things she would love. Put one in the shop with a price, or mark it seen.':'Nothing yet. When she adds a wish on her page it shows up here.');
+  $('wishes').innerHTML=w.slice().sort((a,b)=>b.t-a.t).map(x=>{
+    const st=x.status==='shop'?`In the shop for ${x.cost} paw points!`:ST[x.status]||ST.new;
+    const btns=kid?(x.status==='shop'?'':`<button class="ghost" data-wrm="${esc(x.id)}">Take it off</button>`)
+      :`${x.status!=='shop'?`<button data-wshop="${esc(x.id)}">Put in shop</button>`:''}${x.status==='new'?`<button class="ghost" data-wseen="${esc(x.id)}">Seen ♡</button>`:''}<button class="ghost" data-wrm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>`;
+    return `<div class="rw wish"><span class="ic">${esc(x.icon)}</span><h3>${esc(x.name)}</h3>${x.why?`<span class="why">${esc(x.why)}</span>`:''}<span class="st">${esc(st)}</span><span class="need">${ago(x.t)}</span>${btns?`<div class="row">${btns}</div>`:''}</div>`}).join('')||(kid?'<div class="empty">Your wish list is empty. Add something you love!</div>':'');
+}
+let wsCur=null;
+$('wishes').addEventListener('click',e=>{
+  const key=KID||S.kidKey;if(!key)return;
+  const rm=e.target.closest('[data-wrm]'),sn=e.target.closest('[data-wseen]'),sh=e.target.closest('[data-wshop]');
+  if(rm){const id=rm.dataset.wrm;wishEdit(key,l=>l.filter(x=>x.id!==id)).then(()=>toast(KID?'Taken off your list':'Removed from her list')).catch(()=>toast("Couldn't change it"))}
+  if(sn){const id=sn.dataset.wseen;wishEdit(key,l=>l.map(x=>x.id===id?{...x,status:'seen'}:x)).catch(()=>toast("Couldn't change it"))}
+  if(sh){wsCur=K.wishes.find(x=>x.id===sh.dataset.wshop);if(!wsCur)return;$('wsIc').textContent=wsCur.icon;$('wsT').textContent=`Put ${wsCur.name} in the shop`;$('wsCost').value=200;wsPrev();open('wsOv')}
+});
+const wsPrev=()=>{const c=Math.round(+$('wsCost').value)||0;$('wsPrev').textContent=c>0?`= ${usd(c)} at your rate`:''};
+$('wsCost').oninput=wsPrev;
+$('wsGo').onclick=async()=>{
+  const c=Math.round(+$('wsCost').value);if(!(c>=1)||!wsCur)return;const w=wsCur;
+  S.rewards.push({id:'w'+w.id,icon:w.icon,name:w.name.slice(0,30),cost:c});save(1);close('wsOv');
+  try{await wishEdit(S.kidKey,l=>l.map(x=>x.id===w.id?{...x,status:'shop',cost:c}:x));toast(`${w.name} is in the shop for ${c} points`)}catch(e){toast('Added to the shop')}
+};
+// her page
+const WICONS=['🧸','🐱','📖','🎨','🎀','🦄','🧋','🍰','🎮','👗','🌸','✨'];
+$('wIcons').innerHTML=WICONS.map(i=>`<button type="button" data-wi="${i}" aria-pressed="${i===K.icon}" aria-label="Picture ${i}">${i}</button>`).join('');
+$('wIcons').addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(!b)return;K.icon=b.dataset.wi;$('wIcons').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('wishForm').addEventListener('submit',async e=>{
+  e.preventDefault();const name=$('wName').value.trim();if(!name||!KID)return;
+  const w={id:uid(),t:Date.now(),icon:K.icon,name,why:$('wWhy').value.trim(),status:'new'};
+  $('wGo').disabled=true;
+  try{await wishEdit(KID,l=>{if(l.length>=40)throw{code:'full'};return [...l,w]});$('wName').value='';$('wWhy').value='';boom();message(w.icon,'Wish sent!','Your grown-ups will see it on their phone.',[{t:'Yay! Nya~',hot:1}])}
+  catch(x){toast(x&&x.code==='full'?'Your list is full. Take something off first.':"Couldn't send it. Try again.")}
+  $('wGo').disabled=false;
+});
+function renderKid(v){
+  K.name=v.kid||'';
+  const t=K.name?K.name+"'s Little Kitty Cafe":'Little Kitty Cafe';$('title').textContent=t;document.title=t;
+  const a=Math.max(0,v.bal||0),rate=Math.max(1,v.rate||20);
+  $('bal').textContent=a;$('dol').textContent='$'+(a/rate).toFixed(2);setLevel(v.life||0);
+  $('kidHello').textContent=`Hi ${K.name||'kitty'}! Here are your paw points. Keep it up!`;
+  drawJar(v.goal||null,a);
+  $('shop').innerHTML=(v.rewards||[]).slice().sort((x,y)=>x.cost-y.cost).map(r=>{const g=v.goal&&v.goal.name===r.name,can=a>=r.cost;
+    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My goal</span>':''}<span class="ic">${esc(r.icon)}</span><h3>${esc(r.name)}</h3><span class="cost">${r.cost} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${r.cost-a} more paw points to go`}</span></div>`}).join('')+
+    `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} paw points = $1</span><span class="need">Your points are worth $${(a/rate).toFixed(2)}</span></div>`;
+  $('histT').textContent='What I did';
+  $('hist').innerHTML=(v.recent||[]).map(e=>line(e)).join('')||'<li class="empty">Your adventures will show up here.</li>';
+  K.wishes=v.wishes||[];renderWishes();
+}
+async function kidInit(){
+  $('kidHello').textContent='Opening your kitty cafe…';
+  try{
+    if(!F.cfg)throw 0;
+    if(!window.firebase){const b='https://www.gstatic.com/firebasejs/10.12.2/';await famLoad(b+'firebase-app-compat.js');await famLoad(b+'firebase-firestore-compat.js')}
+    if(!firebase.apps.length)firebase.initializeApp(F.cfg);
+    K.key=KID;
+    kdb().doc(KID).onSnapshot(x=>{
+      if(!x.exists){$('kidHello').textContent='This link is turned off. Ask a grown-up for a new one.';$('wishBand').hidden=true;return}
+      renderKid(x.data());
+    },()=>{$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."});
+  }catch(e){$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."}
+}
+if(KID)kidInit();else famInit();
 
 (async()=>{
   try{
+    if(KID)return;
     db=await window.claude?.use?.('db');if(!db)return;
     docRef=db.doc('quest/state');
     docRef.onSnapshot(snap=>{
