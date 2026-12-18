@@ -3,14 +3,21 @@
 A kid rewards tracker. `index.html` is a single, standalone page a parent keeps for their kid, in pastel
 pinks and lavender with a kawaii cat jar, sparkles and blocky pixel edges. You log what she did
 (a bike ride, reading, chores) and the points count straight away; you spend them on a treat from
-the Kitty shop or pay them out as cash. The cat jar fills with coins and hearts toward the reward
-starred as the goal.
+the Kitty shop or pay them out as cash. The cat jar fills with coins and hearts toward the prize
+she's saving for, and a kitty bar walks toward it with a big party at ¼, ½, ¾ and the full prize.
 
 - Activities pay **per hour** (logged in 15-minute steps) or **each time**, for today, yesterday
-  or 2 days ago. It starts with Bike ride (25 an hour, so a 2-hour ride earns 50), Empty school bag
-  (5), Did art (10), Running club (15) and Walking (20 an hour). Change them in Settings.
+  or 2 days ago. It starts with Bike ride, Empty school bag (5), Did art (10), Running club (15)
+  and Walking (20 an hour). Change them in Settings.
+- A per-hour activity can have a **special** that pays more for longer **in one go**, like tickets
+  at an arcade. Bike ride starts with $1 for 1 hour, $5 for 2 hours and $10 for 3 hours (20, 100
+  and 200 points). In between pays the step below (1.5 hours is $1), under an hour pays a share
+  (30 minutes is 50c), and past 3 hours stays $10. Two 1-hour rides are $2.
 - The shop starts with kitty and anime rewards (plushies, anime books and manga, a cat ear
   headband, a cat café visit and more), cheapest first. Rename, reprice or delete any of them.
+- **Pictures for treats**: on a computer, drag a picture onto the Kitty shop to make a new treat
+  with it, or onto a treat to change its picture. On iPad or phone, tap **Add a treat**, or 🖼️
+  next to a reward in Settings. Pictures are shrunk to small thumbnails so the cafe stays fast.
 - **Points for $1** sets the cash rate (20 by default, so 50 points is worth $2.50).
 - **History** lists everything, each with ✕ to remove a mistake (and Undo). **So far** shows
   points earned this week and all time, spent on treats and paid out in cash.
@@ -44,9 +51,17 @@ Open `index.html` in a browser, or serve the folder with GitHub Pages. No build 
 
 Once the cafe is shared, Settings → **Her own view** → **Make her link** gives a private link
 (`…/lkc/?kid=…`) for her iPad or phone. Her page shows her paw points and what they're worth, the
-kitty jar, the treats and what she did, all read-only, plus **My wish list**, where she adds things
-she'd love with a picture and why. No sign-in: the link's long random key is what lets her in, so
-only share it with her. **Turn off her link** stops it at once.
+kitty jar and bar, the treats and what she did, plus:
+
+- **What did you do today?** She taps what she did. Up to 10 paw points a day count straight away
+  (change it in Settings → Her own view, or 0 to turn it off). Anything bigger, like a 3-hour bike
+  ride, shows on your phone as "Not counted yet" until you tap **Count it** in History.
+- **Aim for this** on any treat picks the prize she's saving for (you can still star one too).
+- **A note for you**: a sticker and a short note you write in Settings → Her own view.
+- **My wish list**, where she adds things she'd love with a picture and why.
+
+No sign-in: the link's long random key is what lets her in, so only share it with her. **Turn off
+her link** stops it at once.
 
 Her wishes show on your page under her wish list: **Put in shop** (you set the price, and it
 becomes a reward), **Seen ♡**, or ✕ to remove. She sees each wish's status.

@@ -11,6 +11,14 @@ const db={collection:c=>({doc:id=>ref(c,id||Math.random().toString(36).slice(2,1
 authObj={user:null,onAuthStateChanged(cb){this.cb=cb;setTimeout(()=>cb(this.user))},async signInWithPopup(){this.user={email:window.__email,uid:window.__email};this.cb(this.user)},async signOut(){this.user=null;this.cb(null)}};
 window.firebase={apps:[],initializeApp(){this.apps.push(1)},auth:Object.assign(()=>authObj,{GoogleAuthProvider:class{}}),firestore:Object.assign(()=>db,{FieldValue:{arrayUnion:v=>({__op:'u',v}),arrayRemove:v=>({__op:'r',v})}})};
 })()`;
+// The same limits as kidviews in firestore.rules: without being a member, her page may change only
+// wishes (up to 40), claims (up to 30) and pick (a map or null).
+const kidOk=pt=>Object.keys(pt).every(k=>['wishes','claims','pick'].includes(k))
+  &&(!('wishes' in pt)||(Array.isArray(pt.wishes)&&pt.wishes.length<=40))
+  &&(!('claims' in pt)||(Array.isArray(pt.claims)&&pt.claims.length<=30))
+  &&(!('pick' in pt)||pt.pick===null||(typeof pt.pick==='object'&&!Array.isArray(pt.pick)));
+let fails=0;
+const check=(label,ok,extra)=>{console.log((ok?'ok    ':'FAIL  ')+label+(extra!==undefined?'  | '+extra:''));if(!ok)fails++};
 (async()=>{
 const docs={cafes:{},kidviews:{}};const pages=[];
 const isMem=(c,id,e)=>{const d=docs[c][id];if(!d)return false;const cafe=c==='cafes'?d:docs.cafes[d.cafe];return !!(e&&cafe&&cafe.members.includes(e))};
@@ -18,11 +26,11 @@ const bcast=(c,id)=>{for(const p of pages)p.evaluate(([k,d])=>window.__snap(k,d)
 const b=await chromium.launch();
 async function dev(email,url,vp){
   const ctx=await b.newContext({viewport:vp||{width:390,height:844}});const p=await ctx.newPage();
-  p.on('pageerror',e=>console.log('ERR',email,e.message));
+  p.on('pageerror',e=>{console.log('ERR',email,e.message);fails++});
   await p.exposeFunction('fbGet',(c,id,e)=>{const d=docs[c][id];if(!d)return null;if(c==='kidviews')return d;return isMem(c,id,e)?d:'DENIED'});
   await p.exposeFunction('fbSet',(c,id,d,e)=>{if(c==='cafes'&&!d.members.includes(e))return'permission-denied';if(c==='kidviews'&&!(docs.cafes[d.cafe]&&docs.cafes[d.cafe].members.includes(e)))return'permission-denied';docs[c][id]=JSON.parse(JSON.stringify(d));bcast(c,id)});
   await p.exposeFunction('fbUpdate',(c,id,pt,e)=>{const d=docs[c][id];if(!d)return'not-found';
-    if(!isMem(c,id,e)){if(!(c==='kidviews'&&Object.keys(pt).every(k=>k==='wishes')&&pt.wishes.length<=40))return'permission-denied'}
+    if(!isMem(c,id,e)){if(!(c==='kidviews'&&kidOk(pt)))return'permission-denied'}
     for(const[k,v]of Object.entries(pt)){if(v&&v.__op==='u'){if(!d[k].includes(v.v))d[k].push(v.v)}else if(v&&v.__op==='r')d[k]=d[k].filter(x=>x!==v.v);else d[k]=JSON.parse(JSON.stringify(v))}bcast(c,id)});
   await p.exposeFunction('fbDel',(c,id,e)=>{if(!isMem(c,id,e))return'permission-denied';delete docs[c][id];bcast(c,id)});
   await p.exposeFunction('fbQuery',v=>Object.entries(docs.cafes).filter(([i,d])=>d.members.includes(v)).map(([id,data])=>({id,data})));
@@ -30,31 +38,138 @@ async function dev(email,url,vp){
   await p.goto(url);pages.push(p);return p;
 }
 const U='file://'+require('path').resolve(__dirname,'..','index.html');
-const log=async(p,act,plus)=>{await p.click(`[data-act=${act}]`);for(let i=0;i<plus;i++)await p.click('#plus');await p.click('#logGo');await p.click('#msgBtns button')};
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+// close whatever popped up after logging: the message dialog or the milestone party
+const dismiss=async p=>{for(const s of ['#yayGo','#msgBtns button']){if(await p.isVisible(s))await p.click(s)}};
+const log=async(p,sel,plus)=>{await p.click(sel);for(let i=0;i<plus;i++)await p.click('#plus');await p.click('#logGo');await W(300);await dismiss(p)};
+const bal=p=>p.textContent('#bal');
+
+// ---- grown-up phone: share, name her, make her link
 const A=await dev('dad@gmail.com',U,{width:820,height:1180});
-await A.click('#openParent');await A.click('#famSign');await A.waitForTimeout(300);await A.click('#famStart');await A.waitForTimeout(300);
+await A.click('#openParent');await A.click('#famSign');await W(300);await A.click('#famStart');await W(300);
 await A.fill('#sName','Lily');
-console.log('kidBox visible',await A.isVisible('#kidBox'),'|',await A.textContent('#kidStatus'));
-await A.click('#kidMake');await A.waitForTimeout(400);
-const link=await A.inputValue('#kidLink');console.log('link',link.replace(/^.*\?/,'?'));
-await A.click('#closeParent');await log(A,'b1',4);await A.waitForTimeout(2200);
-const key=link.split('kid=')[1];
-const Kd=await dev(null,U+'?kid='+key,{width:820,height:1180});await Kd.waitForTimeout(600);
-console.log('kid:',await Kd.textContent('#title'),'| bal',await Kd.textContent('#bal'),await Kd.textContent('#dol'),'| settings visible',await Kd.isVisible('#openParent'),'| acts visible',await Kd.isVisible('#acts'),'| hello',await Kd.textContent('#kidHello'));
-await Kd.click('[data-wi="🦄"]');await Kd.fill('#wName','Unicorn plushie');await Kd.fill('#wWhy','It sparkles');await Kd.click('#wGo');await Kd.waitForTimeout(500);await Kd.click('#msgBtns button');
-await A.waitForTimeout(400);
-console.log('parent sees wishes:',await A.$$eval('#wishes .rw h3',e=>e.map(x=>x.textContent)),'|',await A.textContent('#wishT'));
-await A.click('[data-wshop]');await A.fill('#wsCost','300');await A.click('#wsGo');await A.waitForTimeout(2500);
-console.log('kid wish status:',await Kd.textContent('#wishes .st'),'| kid shop has unicorn:',(await Kd.$$eval('#shop h3',e=>e.map(x=>x.textContent))).includes('Unicorn plushie'));
-await log(A,'b3',0);await A.waitForTimeout(2500);console.log('kid bal after parent logs reading:',await Kd.textContent('#bal'));
-// tamper attempt from kid page
+check('her own view box shows once shared',await A.isVisible('#kidBox'));
+await A.click('#kidMake');await W(400);
+const link=await A.inputValue('#kidLink');const key=link.split('kid=')[1];
+check('her link made',/^[A-Za-z0-9]+$/.test(key||''),link.replace(/^.*\?/,'?'));
+check('her daily limit shows 10',(await A.inputValue('#kCap'))==='10');
+await A.click('#closeParent');
+
+// ---- bike special: 2 hours in one go = $5 = 100 points at 20 points for $1
+check('bike card shows the special',/Special in one go: 1h \$1 · 2h \$5 · 3h \$10/.test(await A.textContent('[data-act=b1] small')),await A.textContent('[data-act=b1] small'));
+await A.click('[data-act=b1]');
+check('1 hour hint: keep going to 2 hours',/2 hours in one go = 100 points \(\$5\)/.test(await A.textContent('#logHint')),await A.textContent('#logHint'));
+for(let i=0;i<2;i++)await A.click('#plus');
+check('1.5 hours pays the step below',/= 20 points/.test(await A.textContent('#logPrev')),await A.textContent('#logPrev'));
+for(let i=0;i<2;i++)await A.click('#plus');
+check('2 hours = 100 points',/= 100 points \(\$5\.00\)/.test(await A.textContent('#logPrev')),await A.textContent('#logPrev'));
+await A.click('#logGo');await W(300);await dismiss(A);
+check('balance after the 2-hour ride',await bal(A)==='100',await bal(A));
+check('kitty bar shows the prize',(await A.isVisible('#aim'))&&(await A.textContent('#aimName'))==='Giant kitty plushie',await A.textContent('#aimN'));
+await W(1800);
+
+// ---- her page
+const Kd=await dev(null,U+'?kid='+key,{width:820,height:1180});await W(700);
+check('her page: name, points, no Settings',(await Kd.textContent('#title'))==="Lily's Little Kitty Cafe"&&await bal(Kd)==='100'&&!(await Kd.isVisible('#openParent'))&&!(await Kd.isVisible('#acts')));
+check('her page: kitty bar and her own buttons',(await Kd.isVisible('#aim'))&&(await Kd.isVisible('#kacts')),await Kd.textContent('#kSelfNote'));
+
+// she logs a small thing: counts at once
+await log(Kd,'[data-kact=b2]',0);
+check('her 5 shows straight away on her page',await bal(Kd)==='105',await bal(Kd));
+await W(1500);
+check('grown-up phone took it in',await bal(A)==='105',await bal(A));
+check('grown-up history says she added it',/she added it/.test(await A.textContent('#hist li:first-child')),await A.textContent('#hist li:first-child small'));
+check('her claims were cleared',(docs.kidviews[key].claims||[]).length===0);
+check('her page still 105 after the grown-up took it',await bal(Kd)==='105',await bal(Kd));
+
+// she logs something bigger than what's left today: waits for Count it
+await Kd.click('[data-kact=b1]');
+check('her hint: a grown-up checks this one',/grown-up checks this one/.test(await Kd.textContent('#logHint')),await Kd.textContent('#logHint'));
+await Kd.click('#logGo');await W(300);
+check('her message: sent to your grown-ups',(await Kd.textContent('#msgT'))==='Sent to your grown-ups!');
+await dismiss(Kd);await W(1500);
+check('bigger one waits on the grown-up phone',await bal(A)==='105'&&await A.isVisible('#hist [data-ok]'),await A.textContent('#hist li:first-child'));
+check('her page shows it waiting',/Waiting for a grown-up/.test(await Kd.textContent('#hist')));
+await A.click('#hist [data-ok]');await W(1800);
+check('Count it adds it',await bal(A)==='125'&&await bal(Kd)==='125',`${await bal(A)} / ${await bal(Kd)}`);
+
+// ---- she picks her prize
+await Kd.click('[data-aim=k5]');await W(1500);
+check('her page aims for the headband',(await Kd.textContent('#aimName'))==='Cat ear headband');
+check('grown-up goal follows her pick',(await A.textContent('#aimName'))==='Cat ear headband'&&/Her prize/.test(await A.textContent('[data-rid=k5]')));
+check('pick cleared after',docs.kidviews[key].pick==null);
+
+// ---- milestone party: 125 of 160 is past 75% already (quiet); Running club x3 (+45) reaches it, a party on both
+await A.click('[data-act=b4]');await A.click('#plus');await A.click('#plus');await A.click('#logGo');await W(400);
+check('grown-up party at 100%',await A.isVisible('#yay')&&/DID IT/.test(await A.textContent('#yayT')),await A.textContent('#yayT'));
+await A.screenshot({path:'/tmp/lkc-party-parent.png'});
+await A.click('#yayGo');await W(1800);
+check('her party at 100%',await Kd.isVisible('#yay')&&(await Kd.textContent('#yayT'))==='YOU DID IT!!!',await Kd.textContent('#yayB'));
+await Kd.screenshot({path:'/tmp/lkc-party-kid.png'});
+await Kd.click('#yayGo');
+
+// ---- a note on her page
+await A.click('#openParent');await A.click('[data-st="🎉"]');await A.fill('#nText','So proud of your big bike ride!');await A.click('#nGo');await W(1500);
+check('her page shows the note',(await Kd.isVisible('#noteCard'))&&(await Kd.textContent('#noteTxt'))==='So proud of your big bike ride!'&&(await Kd.textContent('#noteStk'))==='🎉');
+check('note marked new',await Kd.isVisible('#noteNew'));
+
+// ---- pictures: drop one on the Rewards box in Settings, then on a shop card
+const drop=(p,sel,color)=>p.evaluate(async([sel,color])=>{
+  const c=document.createElement('canvas');c.width=400;c.height=300;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,400,300);x.fillStyle='#fff';x.beginPath();x.arc(200,150,90,0,7);x.fill();
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'kitty-backpack.png',{type:'image/png'});
+  const dt=new DataTransfer();dt.items.add(f);const el=document.querySelector(sel);
+  for(const t of ['dragover','drop'])el.dispatchEvent(new DragEvent(t,{dataTransfer:dt,bubbles:true,cancelable:true}));
+},[sel,color]);
+await drop(A,'#rwPanel h2','#b98bff');await W(500);
+check('drop opens the new treat box with the picture',(await A.isVisible('#rwOv'))&&(await A.$('#rwPicBox img'))!==null);
+check('name comes from the file',(await A.inputValue('#rwName'))==='Kitty backpack',await A.inputValue('#rwName'));
+await A.screenshot({path:'/tmp/lkc-new-treat.png'});
+await A.fill('#rwCost','250');await A.click('#rwGo');await W(300);
+check('new treat in Settings with its picture',(await A.$$('#edRw .pb img')).length===1);
+await A.click('#closeParent');
+await drop(A,'[data-rid=k1]','#ff4fa3');await W(500);
+check('drop on a shop card changes its picture',(await A.$('[data-rid=k1] img.pic'))!==null);
+check('shop shows the new treat picture',(await A.$$('#shop img.pic')).length===2);
+const sz=await A.evaluate(()=>JSON.parse(localStorage.getItem('pointquest.v1')).rewards.filter(r=>r.img).map(r=>r.img.length));
+check('pictures are small',sz.every(n=>n<30000),sz.join(', ')+' chars');
+await W(1800);
+check('her page shows the pictures',(await Kd.$$('#shop img.pic')).length===2);
+
+// ---- wish list still works
+await Kd.click('[data-wi="🦄"]');await Kd.fill('#wName','Unicorn plushie');await Kd.fill('#wWhy','It sparkles');await Kd.click('#wGo');await W(500);await dismiss(Kd);
+await W(400);
+check('grown-up sees her wish',(await A.$$eval('#wishes .rw h3',e=>e.map(x=>x.textContent))).includes('Unicorn plushie'));
+await A.click('[data-wshop]');await A.fill('#wsCost','300');await A.click('#wsGo');await W(2200);
+check('her wish is in the shop',/In the shop for 300/.test(await Kd.textContent('#wishes .st'))&&(await Kd.$$eval('#shop h3',e=>e.map(x=>x.textContent))).includes('Unicorn plushie'));
+
+// ---- her page can't change her points
 const t=await Kd.evaluate(async k=>{try{await firebase.firestore().collection('kidviews').doc(k).update({bal:99999});return 'allowed'}catch(e){return e.code}},key);
-console.log('kid tampering bal:',t);
-await A.screenshot({path:'/tmp/lkc-ipad-parent.png',fullPage:true});
-await Kd.screenshot({path:'/tmp/lkc-ipad-kid.png',fullPage:true});
-await Kd.setViewportSize({width:390,height:844});await Kd.screenshot({path:'/tmp/lkc-phone-kid.png',fullPage:true});
-await A.setViewportSize({width:1440,height:900});await A.screenshot({path:'/tmp/lkc-desk-parent.png'});
-// turn off link
-await A.setViewportSize({width:820,height:1180});await A.click('#openParent');await A.click('#kidOff');await A.click('#msgBtns button:nth-child(2)');await A.waitForTimeout(500);
-console.log('after off, kid says:',await Kd.textContent('#kidHello'));
-await b.close();})();
+check('her page cannot change bal',t==='permission-denied',t);
+const t2=await Kd.evaluate(async k=>{try{await firebase.firestore().collection('kidviews').doc(k).update({claims:[{id:'zz',t:Date.now(),act:'b1',qty:999}]});return 'allowed'}catch(e){return e.code}},key);
+await W(1800);
+const big=await A.evaluate(()=>JSON.parse(localStorage.getItem('pointquest.v1')).log.find(e=>e.id==='czz'));
+check('a made-up claim is clamped and waits for Count it',t2==='allowed'&&big&&big.qty===12&&big.status==='pending',big&&`${big.qty}h ${big.pts} ${big.status}`);
+
+// ---- screenshots: phone, iPad, computer, light and dark
+for(const [p,who] of [[A,'parent'],[Kd,'kid']]){
+  for(const [w,h,n] of [[390,844,'phone'],[820,1180,'ipad'],[1440,900,'desk']]){
+    await p.setViewportSize({width:w,height:h});
+    for(const scheme of ['light','dark']){await p.emulateMedia({colorScheme:scheme});await W(150);await p.screenshot({path:`/tmp/lkc-${n}-${who}-${scheme}.png`,fullPage:true})}
+  }
+  await p.emulateMedia({colorScheme:'light'});await p.setViewportSize({width:820,height:1180});
+}
+// Settings is a fixed panel, so make the window as tall as the panel to see all of it
+await A.click('#openParent');
+for(const [w,n] of [[390,'phone'],[1440,'desk']])for(const scheme of ['light','dark']){
+  await A.emulateMedia({colorScheme:scheme});await A.setViewportSize({width:w,height:900});
+  const h=await A.evaluate(()=>document.getElementById('parent').scrollHeight);
+  await A.setViewportSize({width:w,height:h});await W(150);await A.screenshot({path:`/tmp/lkc-${n}-settings-${scheme}.png`});
+}
+await A.emulateMedia({colorScheme:'light'});await A.setViewportSize({width:820,height:1180});
+
+// ---- turn off her link
+await A.click('#kidOff');await A.click('#msgBtns button:nth-child(2)');await W(500);
+check('her page after the link is off',/turned off/.test(await Kd.textContent('#kidHello'))&&!(await Kd.isVisible('#aim')));
+await b.close();
+console.log(fails?`\n${fails} FAILED`:'\nall passed');process.exitCode=fails?1:0;
+})();
