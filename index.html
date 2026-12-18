@@ -73,6 +73,9 @@ header.band{padding-bottom:0}
 .stats small{color:var(--muted);font-size:14px;font-weight:700}
 .when{display:flex;gap:8px}.when button{flex:1;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft);padding:4px}.when button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .x{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--soft);padding:0;width:44px}
+[hidden]{display:none!important}
+.hdr{display:flex;gap:10px;align-items:center}
+#cloud{background:var(--card)}
 .empty{background:var(--card);border-radius:16px;padding:16px;color:var(--muted)}
 /* overlays */
 .ov{position:fixed;inset:0;background:#4a1f4fcc;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -115,7 +118,7 @@ header.band{padding-bottom:0}
 <body>
 <header class="band"><div class="wrap top">
   <h1 id="title">Little Kitty Cafe</h1>
-  <button class="ghost" id="openParent">Settings</button>
+  <span class="hdr"><span class="pill" id="cloud" hidden></span><button class="ghost" id="openParent">Settings</button></span>
 </div></header>
 
 <main>
@@ -175,7 +178,24 @@ header.band{padding-bottom:0}
 <div id="parent" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="band"><div class="wrap">
   <div class="top"><h1 id="pT">Settings</h1><button id="closeParent">Done</button></div>
 
-  
+  <div class="pp" id="famBox" hidden>
+    <h2>Share with family</h2>
+    <p id="famStatus" style="margin:0"></p>
+    <div class="btns"><button id="famSign">Sign in with Google</button></div>
+    <div id="famJoin" hidden style="display:grid;gap:10px">
+      <p class="note" style="margin:0">Starting the cafe? Tap Start, then add the other grown-up below. Joining one? Ask them to add your Google email and send you their invite link, then open it.</p>
+      <div class="btns"><button class="hot" id="famStart">Start our cafe from this device</button><button class="ghost" id="famCheck">Check again</button></div>
+    </div>
+    <div id="famMembers" hidden style="display:grid;gap:10px">
+      <h3>Who can see and change it</h3>
+      <ul class="list" id="famList" style="margin:0"></ul>
+      <div class="set"><label>Add a grown-up's Google email<input id="famEmail" type="email" autocomplete="off" placeholder="name@gmail.com"></label></div>
+      <div class="btns"><button id="famAdd">Add</button><button class="ghost" id="famCopy">Copy invite link</button></div>
+      <p class="note" style="margin:0">Send the invite link to the person you added. They open it, tap Settings, and sign in with that Google email.</p>
+      <input id="famLink" readonly aria-label="Invite link" hidden>
+    </div>
+  </div>
+
   <div class="pp">
     <h2>Activities and points</h2>
     <p class="note" style="margin:0">Per hour lets your kid log in 15-minute steps. Example: Bike ride at 25 points per hour, so a 2-hour ride earns 50.</p>
@@ -215,6 +235,7 @@ header.band{padding-bottom:0}
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<script src="firebase-config.js"></script>
 <script>
 {
 const KEY='pointquest.v1';
@@ -261,6 +282,8 @@ function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New 
   return d}
 kittify(S);
 let db=null,docRef=null,remoteReady=false;
+const F={cfg:window.LKC_FIREBASE,auth:null,user:null,ref:null,unsub:null,ready:false,t:0,members:[],cafe:null,state:'off'};
+S.gone=S.gone||[];
 
 // ---------- money / points ----------
 const ok=e=>e.status==='ok';
@@ -277,10 +300,12 @@ const ptsFor=(a,q)=>Math.round(a.pts*q);
 
 // ---------- save / sync ----------
 let saveT;
-function save(){
-  S.updated=Date.now();
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(cfg){
+  S.updated=Date.now();if(cfg)S.cfgAt=Date.now();
   if(S.log.length>400)S.log=S.log.slice(0,400);
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  store();
+  if(F.ready)famSchedule();
   if(docRef&&remoteReady){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),400)}
   render();
 }
@@ -394,7 +419,10 @@ function toast(msg,canUndo){
   $('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
 const remember=()=>{undoSnap=JSON.stringify(S.log)};
-$('tUndo').onclick=()=>{if(undoSnap){S.log=JSON.parse(undoSnap);undoSnap=null;save();toast('Undone')}};
+$('tUndo').onclick=()=>{if(!undoSnap)return;const old=JSON.parse(undoSnap),was=new Set(old.map(e=>e.id)),now=new Set(S.log.map(e=>e.id));
+  S.gone=(S.gone||[]).filter(id=>!was.has(id)).concat([...now].filter(id=>!was.has(id)));
+  for(const e of old){const c=S.log.find(x=>x.id===e.id);if(c&&JSON.stringify(c)!==JSON.stringify(e))e.m=Date.now()}
+  S.log=old;undoSnap=null;save();toast('Undone')};
 
 // ---------- logging ----------
 let cur=null,q=1,day=0;
@@ -425,7 +453,7 @@ let cash=1;
 const showCash=()=>{$('cAmt').textContent='$'+cash;$('cPrev').textContent=`costs ${cash*Math.max(1,S.rate)} points`};
 $('shop').addEventListener('click',e=>{
   const g=e.target.closest('[data-goal]');
-  if(g){S.goal=S.goal===g.dataset.goal?'':g.dataset.goal;save();return}
+  if(g){S.goal=S.goal===g.dataset.goal?'':g.dataset.goal;save(1);return}
   const by=e.target.closest('[data-buy]');
   if(by){const r=S.rewards.find(x=>x.id===by.dataset.buy);if(!r||avail()<r.cost)return;
     message(r.icon,`Give ${r.name}?`,`This uses ${r.cost} of ${avail()} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
@@ -442,8 +470,8 @@ $('cashGo').onclick=()=>{
 };
 $('hist').addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]'),okb=e.target.closest('[data-ok]');
-  if(rm){const it=S.log.find(x=>x.id===rm.dataset.rm);remember();S.log=S.log.filter(x=>x!==it);save();toast(`Removed ${it?it.name:''}`,true)}
-  if(okb){const it=S.log.find(x=>x.id===okb.dataset.ok);if(!it)return;if(!isGain(it)&&balance()<it.pts){toast('Not enough points for that');return}remember();it.status='ok';save();toast(`Counted ${it.name}`,true)}
+  if(rm){const it=S.log.find(x=>x.id===rm.dataset.rm);remember();S.log=S.log.filter(x=>x!==it);if(it)S.gone.push(it.id);save();toast(`Removed ${it?it.name:''}`,true)}
+  if(okb){const it=S.log.find(x=>x.id===okb.dataset.ok);if(!it)return;if(!isGain(it)&&balance()<it.pts){toast('Not enough points for that');return}remember();it.status='ok';it.m=Date.now();save();toast(`Counted ${it.name}`,true)}
 });
 
 // ---------- parent ----------
@@ -451,6 +479,7 @@ $('openParent').onclick=()=>{renderParent(true);$('parent').classList.add('on');
 function closeParent(){$('parent').classList.remove('on');render()}
 $('closeParent').onclick=closeParent;
 function renderParent(full){
+  renderFam();
   if(!full)return;
   $('edActs').innerHTML=S.acts.map(a=>`<div class="ed" data-id="${esc(a.id)}"><input class="e" data-f="icon" value="${esc(a.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(a.name)}" aria-label="Activity name" maxlength="30"><input class="n" data-f="pts" type="number" min="0" step="1" value="${a.pts}" aria-label="Points"><select class="u" data-f="unit" aria-label="Per"><option value="hour"${a.unit==='hour'?' selected':''}>per hour</option><option value="time"${a.unit==='time'?' selected':''}>each time</option></select><button data-del aria-label="Delete ${esc(a.name)}">✕</button></div>`).join('');
   $('edRw').innerHTML=S.rewards.map(r=>`<div class="ed r" data-id="${esc(r.id)}"><input class="e" data-f="icon" value="${esc(r.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(r.name)}" aria-label="Reward name" maxlength="30"><input class="n" data-f="cost" type="number" min="1" step="1" value="${r.cost}" aria-label="Cost in points"><button data-del aria-label="Delete ${esc(r.name)}">✕</button></div>`).join('');
@@ -465,21 +494,21 @@ function bindEditor(box,list,blank){
     const row=e.target.closest('[data-id]');const it=list().find(x=>x.id===row?.dataset.id);if(!it)return;
     const f=e.target.dataset.f;let v=e.target.value;
     if(f==='pts'||f==='cost')v=Math.max(0,Math.round(+v||0));
-    it[f]=v;save();rateNote();
+    it[f]=v;save(1);rateNote();
   });
   box.addEventListener('click',e=>{
     if(!e.target.closest('[data-del]'))return;
     const id=e.target.closest('[data-id]').dataset.id;const arr=list();const i=arr.findIndex(x=>x.id===id);
-    const gone=arr.splice(i,1)[0];save();renderParent(true);
+    const gone=arr.splice(i,1)[0];save(1);renderParent(true);
     undoSnap=null;toast(`Removed ${gone.name}`,false);
   });
 }
 bindEditor($('edActs'),()=>S.acts);
 bindEditor($('edRw'),()=>S.rewards);
-$('addAct').onclick=()=>{S.acts.push({id:uid(),icon:'⭐',name:'New activity',pts:10,unit:'time'});save();renderParent(true);$('edActs').lastElementChild.querySelector('[data-f=name]').select()};
-$('addRw').onclick=()=>{S.rewards.push({id:uid(),icon:'🎁',name:'New reward',cost:100});save();renderParent(true);$('edRw').lastElementChild.querySelector('[data-f=name]').select()};
-$('sName').oninput=e=>{S.kid=e.target.value;save()};
-$('sRate').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1){S.rate=v;save();rateNote()}};
+$('addAct').onclick=()=>{S.acts.push({id:uid(),icon:'⭐',name:'New activity',pts:10,unit:'time'});save(1);renderParent(true);$('edActs').lastElementChild.querySelector('[data-f=name]').select()};
+$('addRw').onclick=()=>{S.rewards.push({id:uid(),icon:'🎁',name:'New reward',cost:100});save(1);renderParent(true);$('edRw').lastElementChild.querySelector('[data-f=name]').select()};
+$('sName').oninput=e=>{S.kid=e.target.value;save(1)};
+$('sRate').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1){S.rate=v;save(1);rateNote()}};
 $('bGo').onclick=()=>{
   const p=Math.round(+$('bPts').value);if(!p)return;
   remember();S.log.unshift({id:uid(),t:Date.now(),type:'bonus',name:$('bWhy').value.trim()||(p>0?'Bonus points':'Points taken away'),icon:p>0?'🌟':'⚠️',pts:p,status:'ok'});
@@ -492,10 +521,10 @@ $('copyBk').onclick=async()=>{
 };
 $('restore').onclick=()=>{
   try{const d=JSON.parse($('bkIn').value);if(!d.v||!Array.isArray(d.log))throw 0;
-    message('📦','Restore this backup?','It replaces everything here now.',[{t:'Cancel'},{t:'Restore',hot:1,fn:()=>{S=d;save();renderParent(true);$('bkIn').value='';toast('Backup restored')}}]);
+    message('📦','Restore this backup?','It replaces everything here now.',[{t:'Cancel'},{t:'Restore',hot:1,fn:()=>{const keep=new Set(d.log.map(e=>e.id));d.gone=[...new Set([...(S.gone||[]),...(d.gone||[]),...S.log.map(e=>e.id).filter(id=>!keep.has(id))])].filter(id=>!keep.has(id));S=kittify(d);save(1);renderParent(true);$('bkIn').value='';toast('Backup restored')}}]);
   }catch(e){toast('That doesn\'t look like a backup')}
 };
-$('resetAll').onclick=()=>message('🧨','Start over?','Points, history, activities and rewards all go back to the start. Copy a backup first if you might want them.',[{t:'Keep everything',hot:1},{t:'Start over',fn:()=>{const k=S.kid;S=fresh();S.kid=k;save();renderParent(true);toast('Fresh start')}}]);
+$('resetAll').onclick=()=>message('🧨','Start over?','Points, history, activities and rewards all go back to the start. Copy a backup first if you might want them.',[{t:'Keep everything',hot:1},{t:'Start over',fn:()=>{const k=S.kid,g=[...(S.gone||[]),...S.log.map(e=>e.id)];S=fresh();S.kid=k;S.gone=g;save(1);renderParent(true);toast('Fresh start')}}]);
 
 // ---------- confetti ----------
 const fx=$('fx'),cx=fx.getContext('2d');let parts=[],raf=0;const HEART=new Path2D('M0 3C-6-2-5-7-2.5-7 -1-7 0-6 0-5 0-6 1-7 2.5-7 5-7 6-2 0 3Z');
@@ -517,6 +546,137 @@ function tick(){
 
 // ---------- online storage (claude artifact db), when available ----------
 render();
+// ---------- family sharing (Firebase), on the GitHub Pages copy ----------
+// One document per cafe in cafes/{id}: {members:[emails], state, updatedAt, by}.
+// Two phones can change it at once: history entries are merged by id, deletions travel
+// as a list of removed ids, and settings go with whichever side changed them last.
+function merge(a,b){
+  const gone=[...new Set([...(b.gone||[]),...(a.gone||[])])],g=new Set(gone),m=new Map();
+  for(const e of [...(b.log||[]),...(a.log||[])]){const o=m.get(e.id);if(!o||(e.m||e.t)>(o.m||o.t))m.set(e.id,e)}
+  const log=[...m.values()].filter(e=>!g.has(e.id)).sort((x,y)=>y.t-x.t).slice(0,400);
+  const c=(a.cfgAt||0)>(b.cfgAt||0)?a:b;
+  return JSON.parse(JSON.stringify({...c,log,gone:gone.slice(-3000),updated:Math.max(a.updated||0,b.updated||0)}));
+}
+function behind(r){
+  const rl=new Map((r.log||[]).map(e=>[e.id,e])),rg=new Set(r.gone||[]);
+  return S.log.some(e=>{const o=rl.get(e.id);return o?(e.m||e.t)>(o.m||o.t):!rg.has(e.id)})||(S.gone||[]).some(x=>!rg.has(x))||(S.cfgAt||0)>(r.cfgAt||0);
+}
+const me=()=>(F.user&&F.user.email||'').toLowerCase();
+function pill(t){$('cloud').hidden=!t;$('cloud').textContent=t||''}
+function famSchedule(){clearTimeout(F.t);pill('Saving…');F.t=setTimeout(famPush,700)}
+async function famPush(){
+  if(!F.ready)return;
+  try{
+    let merged;
+    await firebase.firestore().runTransaction(async t=>{
+      const s=await t.get(F.ref);merged=merge(S,(s.exists&&s.data().state)||{});
+      t.update(F.ref,{state:merged,updatedAt:Date.now(),by:me()});
+    });
+    S=kittify(merge(S,merged));store();render();pill('Shared ✓');
+  }catch(e){pill('Not saved yet');clearTimeout(F.t);F.t=setTimeout(famPush,20000)}
+}
+function famStop(){F.ready=false;clearTimeout(F.t);if(F.unsub)F.unsub();F.unsub=null;F.ref=null;F.cafe=null;F.members=[];pill('')}
+async function famFind(){
+  const db=firebase.firestore();
+  const want=(location.hash.match(/^#cafe-([A-Za-z0-9]+)$/)||[])[1]||localStorage.getItem('lkc.cafe');
+  if(want){try{const s=await db.collection('cafes').doc(want).get();if(s.exists)return want}catch(e){}}
+  try{
+    const q=await db.collection('cafes').where('members','array-contains',me()).get();
+    if(q.empty)return null;
+    const n=d=>((d.data().members||[]).length*1e4)+(((d.data().state||{}).log)||[]).length;
+    return q.docs.sort((x,y)=>n(y)-n(x))[0].id;
+  }catch(e){return null}
+}
+async function famConnect(id){
+  const joining=localStorage.getItem('lkc.cafe')!==id;
+  F.ref=firebase.firestore().collection('cafes').doc(id);F.cafe=id;
+  const s=await F.ref.get();const d=s.data();
+  if(joining){try{localStorage.setItem(KEY+'.before-share',JSON.stringify(S))}catch(e){}S=kittify(merge({log:[],gone:[]},d.state||{}));S.gone=S.gone||[]}
+  else S=kittify(merge(S,d.state||{}));
+  localStorage.setItem('lkc.cafe',id);
+  F.members=d.members||[];F.ready=true;F.state='on';store();render();renderFam();pill('Shared ✓');
+  if(behind(d.state||{}))famSchedule();
+  if(joining)toast('Joined the shared cafe');
+  F.unsub=F.ref.onSnapshot(x=>{
+    if(!x.exists||x.metadata.hasPendingWrites)return;
+    const v=x.data();F.members=v.members||[];
+    S=kittify(merge(S,v.state||{}));S.gone=S.gone||[];store();render();renderFam();
+    if(behind(v.state||{}))famSchedule();else pill('Shared ✓');
+  },()=>{pill('Not syncing');F.state='err';renderFam()});
+}
+async function famStart(){
+  if(F.ready||!F.user)return;
+  $('famStart').disabled=true;
+  try{
+    const ref=firebase.firestore().collection('cafes').doc();
+    await ref.set({members:[me()],owner:F.user.uid,state:JSON.parse(JSON.stringify(S)),createdAt:Date.now(),updatedAt:Date.now(),by:me()});
+    localStorage.setItem('lkc.cafe',ref.id);
+    await famConnect(ref.id);toast('Your cafe is shared. Now add the other grown-up.');
+  }catch(e){toast("Couldn't start it: "+((e&&e.code)||'error'));F.state='err';renderFam()}
+  $('famStart').disabled=false;
+}
+async function famSignedIn(){
+  F.state='looking';renderFam();
+  const id=await famFind();
+  if(id){try{await famConnect(id);return}catch(e){}}
+  F.state='none';renderFam();
+}
+function renderFam(){
+  if(!F.cfg)return;
+  $('famBox').hidden=false;
+  const st={off:'Sign in with Google so you and another grown-up see and change the same points, on any phone.',
+    loading:'Connecting…',looking:'Looking for your cafe…',
+    none:`Signed in as ${me()}. No shared cafe yet.`,on:`Shared. Signed in as ${me()}.`,
+    err:"Couldn't reach the shared cafe. Check your connection, then reload.",fail:"Couldn't load sign-in. Check your connection or ad blocker, then reload."}[F.state];
+  $('famStatus').textContent=st;
+  $('famSign').textContent=F.user?'Sign out':'Sign in with Google';
+  $('famSign').disabled=F.state==='loading';
+  $('famJoin').hidden=!(F.user&&F.state==='none');
+  $('famMembers').hidden=!F.ready;
+  $('famList').innerHTML=F.members.map(e=>`<li><span class="what"><b>${esc(e)}</b>${e===me()?'<small>You</small>':''}</span>${F.members.length>1?`<button class="x" data-unshare="${esc(e)}" aria-label="Stop sharing with ${esc(e)}">✕</button>`:''}</li>`).join('');
+  $('famLink').value=F.cafe?location.origin+location.pathname+'#cafe-'+F.cafe:'';
+}
+function famLoad(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)})}
+async function famInit(){
+  if(!F.cfg)return;
+  F.state='loading';renderFam();
+  try{
+    if(!window.firebase){const b='https://www.gstatic.com/firebasejs/10.12.2/';
+      await famLoad(b+'firebase-app-compat.js');await famLoad(b+'firebase-auth-compat.js');await famLoad(b+'firebase-firestore-compat.js')}
+    if(!firebase.apps.length)firebase.initializeApp(F.cfg);
+    F.auth=firebase.auth();
+    F.auth.onAuthStateChanged(u=>{F.user=u;if(u)famSignedIn();else{famStop();F.state='off';renderFam()}});
+  }catch(e){F.state='fail';renderFam()}
+}
+$('famSign').onclick=async()=>{
+  if(!F.auth){famInit();return}
+  if(F.user){famStop();await F.auth.signOut();toast('Signed out. This phone keeps its copy.');return}
+  const pr=new firebase.auth.GoogleAuthProvider();
+  try{await F.auth.signInWithPopup(pr)}catch(e){const c=(e&&e.code)||'';
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')F.auth.signInWithRedirect(pr);
+    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')toast("Sign-in didn't finish")}
+};
+$('famStart').onclick=famStart;
+$('famCheck').onclick=famSignedIn;
+$('famAdd').onclick=async()=>{
+  const e=$('famEmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){toast('Type a full email address');return}
+  if(F.members.includes(e)){toast('Already shared with '+e);return}
+  if(F.members.length>=10){toast('Up to 10 people');return}
+  try{await F.ref.update({members:firebase.firestore.FieldValue.arrayUnion(e)});$('famEmail').value='';toast('Shared with '+e+'. Now send them the invite link.')}
+  catch(x){toast("Couldn't add: "+((x&&x.code)||'error'))}
+};
+$('famList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-unshare]');if(!b)return;const who=b.dataset.unshare;
+  message('🐾',`Stop sharing with ${who}?`,who===me()?'You will lose access to this shared cafe on every phone.':'They will no longer see or change the points.',[{t:'Keep sharing',hot:1},{t:'Stop sharing',fn:async()=>{
+    try{await F.ref.update({members:firebase.firestore.FieldValue.arrayRemove(who)});if(who===me()){famStop();localStorage.removeItem('lkc.cafe');F.state='none';renderFam()}toast('Stopped sharing with '+who)}catch(x){toast("Couldn't change it")}}}]);
+});
+$('famCopy').onclick=async()=>{
+  const t=$('famLink').value;
+  try{await navigator.clipboard.writeText(t);toast('Invite link copied')}catch(e){$('famLink').hidden=false;$('famLink').select();toast('Copy the link in the box')}
+};
+famInit();
+
 (async()=>{
   try{
     db=await window.claude?.use?.('db');if(!db)return;
