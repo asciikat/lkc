@@ -16,7 +16,9 @@ branding (a real creator's brand).
 - **The grown-ups** (the owner and the girl's mum) use the main page. No PIN, no approvals: what
   they log counts at once, with ✕ and Undo to fix mistakes. They share one cafe through Google
   sign-in.
-- **The daughter** only uses her `?kid=` page on her iPad or phone: view only, plus her wish list.
+- **The daughter** only uses her `?kid=` page on her iPad or phone: she sees her points, logs what
+  she did (up to `selfCap` points a day count at once, the rest waits for a grown-up's Count it),
+  picks the prize she's saving for, reads a grown-up's note and keeps her wish list.
 
 ## Files
 
@@ -34,11 +36,23 @@ branding (a real creator's brand).
 ## How the data works
 
 State `S` (localStorage key `pointquest.v1`, kept for older saves):
-`{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, kitty, actsV}`.
+`{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, selfCap, note,
+kitty, actsV, tiersV}`.
 
-- `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?}`.
+- `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
+  `by:'her'` marks what she logged from her page; `status:'pending'` waits for Count it.
 - `rate` is the number of points per $1 (20 by default). Level: one per 250 lifetime points.
+- `acts[]`: `{id, icon, name, pts, unit: hour|time, tiers?}`. `tiers` is a special for longer in
+  one go, `[{h, pts}]` (Bike ride: 1 h = 20, 2 h = 100, 3 h = 200, so $1, $5, $10 at 20 a dollar).
+  `ptsFor(a, q)`: under the first step a share of it, between steps the step below, past the last
+  the last. Each log entry is one go, so two 1-hour rides are $2, not $5.
+- `rewards[]`: `{id, icon, name, cost, img?}`. `img` is a small JPEG data URL (220 px at most, made
+  by `toPic`, checked by `okPic`), all of them under `PICMAX` (450,000 chars) because the cafe doc
+  and her summary must stay under Firestore's 1 MiB. Log entries keep only the emoji `icon`.
+- `selfCap`: points a day her own logging counts at once (10 by default; 0 turns it off).
+- `note`: `{text, sticker, t}` from a grown-up, shown at the top of her page (or null).
+- The goal is `goal` (a reward id): the star on the grown-ups' shop, or her pick from her page.
 - **Settings changes must call `save(1)`**, which stamps `cfgAt`. Log changes call `save()`.
 - Removing a log entry adds its id to `gone` (that's how a removal reaches the other phone).
   Changing an entry in place sets `m: Date.now()`.
@@ -46,7 +60,7 @@ State `S` (localStorage key `pointquest.v1`, kept for older saves):
   `gone`; settings come from whichever has the newer `cfgAt`. Sync writes go through a Firestore
   transaction, so two phones logging at once both keep their entries.
 - `kittify(d)` runs on every load and merge and holds one-off migrations (flags `kitty`,
-  `actsV`). Add new migrations there behind a new flag, and give anything new a fixed id, so that
+  `actsV`, `tiersV`). Add new migrations there behind a new flag, and give anything new a fixed id, so that
   two phones migrating produce the same result.
 
 Firestore:
@@ -54,11 +68,19 @@ Firestore:
 - `cafes/{id}`: `{members: [lowercase emails], owner, state: S, updatedAt, by}`. Only member
   emails can read or update it (`isMember` in the rules). Joining phones find it with
   `where('members','array-contains',email)` or the invite link `#cafe-<id>`.
-- `kidviews/{key}`: a read-only summary for her page that the grown-ups' app writes (`kidSummary()`:
-  `cafe, kid, bal, rate, life, goal, rewards, recent`) plus `wishes[]`. Anyone with the key can
-  read it; without being a member, only `wishes` can be changed (at most 40). Wishes look like
-  `{id, t, icon, name, why, status: new|seen|shop, cost?}`. **Put in shop** adds a reward with id
-  `'w'+wish.id`.
+- `kidviews/{key}`: a summary for her page that the grown-ups' app writes (`kidSummary()`:
+  `cafe, kid, bal, rate, life, goal, rewards, acts, selfCap, selfDay, selfUsed, note, recent`)
+  plus three things her page writes. Anyone with the key can read it; without being a member,
+  only these can be changed (`kidFieldsOk` in the rules):
+  - `wishes[]` (at most 40): `{id, t, icon, name, why, status: new|seen|shop, cost?}`.
+    **Put in shop** adds a reward with id `'w'+wish.id`.
+  - `claims[]` (at most 30): what she did, `{id, t, act, qty}`. The grown-ups' app
+    (`kidAbsorb`) makes each one a log entry with the fixed id `'c'+claim.id`, working out the
+    points itself from its own activities (`clampQ`, `ptsFor`, `selfCap`), then removes the
+    claims in the same write as a fresh summary. Her page shows claims not yet taken as
+    "On its way" (`kidEst`), with the same sums.
+  - `pick` (`{id, t}` or null): the prize she picked. The grown-ups' app sets `goal` and clears it.
+  So nothing she writes sets her balance; at worst a made-up claim adds `selfCap` a day.
 - On the claude.ai artifact copy (old, separate data) `window.claude` db is used instead.
   Firebase is used only where `firebase-config.js` loads (GitHub Pages).
 
@@ -92,13 +114,27 @@ node tests/sync-test.js
 ```
 
 It opens a grown-up "phone" and her page against an in-memory stand-in for Firestore that applies
-the same membership rules, then checks: make her link → her page shows the right points and no
-Settings or activity buttons → her wish reaches the grown-up → Put in shop shows on her page →
-logging updates her balance → her page can't change `bal` → turning the link off. Screenshots go
-to `/tmp/lkc-*.png`. The stand-in doesn't prove the real rules; the first real sign-in does.
+the same membership rules and the same `kidviews` limits, then prints `ok` or `FAIL` for each check
+(and exits with 1 if any fail): the bike special's steps, her own logging (counts at once, then
+waits for Count it), her prize pick, the milestone party on both pages, the note, dropping
+pictures, the wish list, her page not changing `bal`, a made-up claim being clamped, and turning
+the link off. Screenshots of both pages at 390, 820 and 1440 px in light and dark, and of
+Settings, go to `/tmp/lkc-*.png`. The stand-in doesn't prove the real rules; the first real
+sign-in does.
+
+## Kitty bar and milestones
+
+`renderAim` draws the "Saving for" card on both pages, and `msCheck` keeps, per device, the last
+milestone shown for this prize (`lkc.ms`, or `lkc.ms.kid` on her page). Crossing ¼, ½, ¾ or the
+full price opens the `#yay` party; a new prize or price starts quietly from wherever the points are.
+
+## Pictures
+
+On the grown-ups' page, dropping an image file on a treat (shop card or Settings row) gives it that
+picture, and dropping it anywhere else on the shop or the Rewards box opens the New treat dialog.
+On iPad and phone, **Add a treat** and the 🖼️ button in Settings pick from photos. A picture
+dragged from another website usually can't be read (CORS); the toast says to save it first.
 
 ## Ideas not built yet
 
 - Recurring weekly allowance or bonus.
-- A note or sticker from a grown-up on her page.
-- Her choosing her goal from her page (it needs a rules change: today only `wishes` is writable).

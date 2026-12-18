@@ -118,9 +118,9 @@ body:not(.kid) .ko{display:none!important}
 .pp{background:var(--card);border-radius:22px;padding:18px;display:grid;gap:12px;margin-top:16px}
 .ed{display:grid;grid-template-columns:64px minmax(0,1fr) 90px 120px 44px;gap:8px;align-items:center}
 .ed input.e{text-align:center;font-size:24px;padding:0}
-.ed.r{grid-template-columns:64px minmax(0,1fr) 110px 44px}
+.ed.r{grid-template-columns:64px 56px minmax(0,1fr) 110px 44px}
 .ed button{padding:0;background:transparent;color:var(--accent);font-size:22px;box-shadow:inset 0 0 0 2px var(--soft)}
-@media(max-width:560px){.ed{grid-template-columns:56px minmax(0,1fr) 44px}.ed .n{grid-column:1/-1;grid-row:2}.ed .u{grid-column:1/-1;grid-row:3}.ed.r{grid-template-columns:56px minmax(0,1fr) 44px}}
+@media(max-width:560px){.ed{grid-template-columns:56px minmax(0,1fr) 44px}.ed .n{grid-column:1/-1;grid-row:2}.ed .u{grid-column:1/-1;grid-row:3}.ed.r{grid-template-columns:56px 52px minmax(0,1fr) 44px}}
 .ed.head{font-size:14px;color:var(--muted);font-weight:800}
 @media(max-width:560px){.ed.head{display:none}}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -132,6 +132,68 @@ body:not(.kid) .ko{display:none!important}
 #toast button{background:var(--bg);color:var(--ink);min-height:36px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
 .note{font-size:14px;color:var(--muted)}
+.fld{display:grid;gap:4px;font-weight:800}
+/* pictures on rewards */
+.pic{width:88px;height:88px;object-fit:cover;border-radius:16px;border:3px solid #4a1f4f;background:#fff;display:block}
+.bigpic{width:140px;height:140px;object-fit:cover;border-radius:22px;border:4px solid #4a1f4f;display:block;margin:0 auto;background:#fff}
+.ed .pb{overflow:hidden;color:var(--ink);font-size:24px}
+.ed .pb img{width:100%;height:100%;object-fit:cover;display:block}
+.rw.add{border-style:dashed;box-shadow:none}
+.drophint{display:none;font-weight:800;margin:6px 0 0}
+body.drag .drophint{display:block}
+body.drag #shopBand{outline:5px dashed var(--accent);outline-offset:-14px}
+body.drag #rwPanel{outline:4px dashed var(--accent);outline-offset:4px}
+.dropon{outline:5px solid var(--coin)!important;outline-offset:4px!important}
+#rwDrop{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--soft);border-radius:22px;min-height:150px;display:grid;place-items:center;gap:6px;padding:12px;font-weight:800}
+#rwDrop .ic{font-size:56px;line-height:1}
+/* specials for longer in one go */
+.tiers{display:grid;gap:8px;padding:2px 0 6px 12px;border-left:4px solid var(--soft);margin-left:8px}
+.tier{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.tier input{width:84px}
+.tier .x{width:44px}
+button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
+.ed input:disabled{opacity:.45}
+.hint{margin:0;text-align:center;font-weight:800;color:light-dark(#b0127a,#ff9fd0)}
+/* kitty bar toward the prize */
+.aim{background:var(--card);border-radius:22px;padding:14px 16px 12px;margin-top:20px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--accent);max-width:560px}
+.aimtop{display:flex;gap:12px;align-items:center}
+.aimpic{font-size:40px;line-height:1;flex:none}
+.aimpic .pic{width:56px;height:56px;border-radius:12px}
+.aimw{flex:1 1 0}
+.aimw small{display:block;color:var(--muted);font-weight:800;font-size:14px}
+.aimw b{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:19px;line-height:1.15;display:block}
+.aimn{font-weight:900;white-space:nowrap}
+.aim button{margin-top:10px}
+.kbar{position:relative;margin:60px 22px 6px}
+.kbar .track{height:24px;border-radius:99px;background:var(--soft);box-shadow:inset 0 0 0 3px var(--ink);overflow:hidden}
+.kbar .fill{height:100%;width:0;border-radius:99px;box-shadow:inset 0 0 0 3px var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='24'%3E%3Cg fill='%23ffffff' opacity='.6'%3E%3Cellipse cx='13' cy='15.5' rx='4.6' ry='3.6'/%3E%3Ccircle cx='7.6' cy='10' r='2'/%3E%3Ccircle cx='11' cy='7.2' r='2'/%3E%3Ccircle cx='15' cy='7.2' r='2'/%3E%3Ccircle cx='18.4' cy='10' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 50%/26px 24px repeat-x,linear-gradient(90deg,#ff9fd0,#ff4fa3);transition:width .9s cubic-bezier(.2,1.3,.4,1)}
+.kbar .cat{position:absolute;top:-7px;left:0;transform:translateX(-50%);font-size:34px;line-height:1;transition:left .9s cubic-bezier(.2,1.3,.4,1);animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 2px 0 #4a1f4f66)}
+.kbar .ms{position:absolute;bottom:calc(100% + 8px);transform:translateX(-50%);display:grid;justify-items:center;gap:2px}
+.kbar .ms i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:15px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.kbar .ms span{font-size:12px;font-weight:900;color:light-dark(#b0127a,#ff9fd0);visibility:hidden;white-space:nowrap}
+.kbar .ms.on i{background:var(--coin);color:#4a1f4f;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.kbar .ms.on span{visibility:visible}
+/* a note from a grown-up, on her page */
+.notec{display:flex;gap:12px;align-items:flex-start;background:#fff5fa;color:#4a1f4f;border:3px solid #4a1f4f;border-radius:22px;padding:14px 16px;margin:0 0 18px;box-shadow:0 5px 0 var(--coin);max-width:560px}
+.notec .stk{font-size:46px;line-height:1}
+.notec b{font-size:15px}
+.notec p{margin:2px 0 4px;font-size:19px;font-weight:800;line-height:1.35}
+.notec small{color:#7a4a7f;font-weight:700;font-size:14px}
+.notec.fresh{animation:wiggle .8s ease-in-out 2}
+.newtag{background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;margin-left:8px}
+/* big milestone party */
+.yay{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px;background:radial-gradient(circle,#ff4fa366,#4a1f4fdd 70%)}
+.yay[hidden]{display:none}
+.yay .yb{background:var(--card);color:var(--ink);border:4px solid var(--ink);box-shadow:0 8px 0 var(--accent);border-radius:30px;padding:26px 22px;text-align:center;width:min(460px,100%);display:grid;gap:12px;animation:yayIn .6s cubic-bezier(.2,1.6,.4,1)}
+.yay .yc{font-size:84px;line-height:1;animation:bob2 1s ease-in-out infinite}
+.yay .yc .bigpic{width:120px;height:120px}
+.yay h2{font-size:clamp(30px,8vw,46px);color:var(--accent);letter-spacing:.5px}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-6px) rotate(6deg)}}
+@keyframes bob2{50%{transform:translateY(-12px) rotate(8deg)}}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes yayIn{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+@keyframes wiggle{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.yay .yb,.yay .yc,.kbar .cat,.kbar .ms.on i,.notec.fresh{animation:none}.kbar .fill,.kbar .cat{transition:none}}
 </style>
 </head>
 <body>
@@ -144,21 +206,30 @@ body:not(.kid) .ko{display:none!important}
 <section class="band"><div class="wrap hero">
   <svg id="jar" viewBox="0 0 300 340" role="img" aria-label="Kitty jar"></svg>
   <div>
+    <p class="ko" id="kidHello" style="margin:0 0 14px;font-weight:800;font-size:19px"></p>
+    <div class="notec ko" id="noteCard" hidden><span class="stk" id="noteStk"></span><div><b>A note for you<span class="newtag" id="noteNew" hidden>New!</span></b><p id="noteTxt"></p><small id="noteWhen"></small></div></div>
     <div class="bal"><span id="bal">0</span> <small style="font-size:.36em">paw points</small></div>
     <div class="money">worth <span id="dol">$0.00</span></div>
     <div class="lvl"><span id="lvlName">Tiny kitten</span> · level <span id="lvlNum">1</span></div>
     <div class="bar" aria-hidden="true"><i id="lvlBar" style="width:0"></i></div>
     <p class="muted" id="lvlNext" style="margin:4px 0 0;font-size:15px"></p>
+    <div class="aim" id="aim" hidden>
+      <div class="aimtop"><span class="aimpic" id="aimPic"></span><span class="aimw"><small id="aimK">Saving for</small><b id="aimName"></b></span><span class="aimn" id="aimN"></span></div>
+      <div class="kbar" id="kbar" aria-hidden="true"><div class="track"><div class="fill" id="kFill"></div></div><span class="ms" style="left:25%"><span>Nya!</span><i>¼</i></span><span class="ms" style="left:50%"><span>Halfway!</span><i>½</i></span><span class="ms" style="left:75%"><span>Almost!</span><i>¾</i></span><span class="ms" style="left:100%"><span>Got it!</span><i>🎁</i></span><span class="cat" id="kCat">😺</span></div>
+      <p class="muted" id="aimMsg" style="margin:6px 0 0;font-weight:800"></p>
+      <button class="ghost" id="aimPick" hidden>Choose a prize</button>
+    </div>
     <h3 style="margin-top:22px" id="didQ" class="po">What did she do?</h3>
     <div class="acts po" id="acts"></div>
-    <p class="ko" id="kidHello" style="margin:20px 0 0;font-weight:800;font-size:19px"></p>
+    <div class="ko" id="kSelf" hidden><h3 style="margin-top:22px">What did you do today?</h3><p class="muted" id="kSelfNote" style="margin:4px 0 0;font-size:15px"></p><div class="acts" id="kacts"></div></div>
   </div>
 </div></section>
 
-<div class="blocks" aria-hidden="true"></div><section class="band shop"><div class="wrap">
+<div class="blocks" aria-hidden="true"></div><section class="band shop" id="shopBand"><div class="wrap">
   <h2>Kitty shop</h2>
-  <p class="muted po" style="margin:6px 0 0">Tap Give it to spend points on a treat, or pay points out as cash. The star picks the goal the kitty jar saves for.</p>
-  <p class="muted ko" style="margin:6px 0 0">Save your paw points for these treats. When you have enough, ask a grown-up!</p>
+  <p class="muted po" style="margin:6px 0 0">Tap Give it to spend points on a treat, or pay points out as cash. The star picks the prize the kitty bar fills toward.</p>
+  <p class="muted ko" style="margin:6px 0 0">Save your paw points for these treats. Tap Aim for this to pick your prize. When you have enough, ask a grown-up!</p>
+  <p class="drophint po">Drop the picture on a treat to change its picture, or anywhere else here to make a new treat.</p>
   <div class="grid" id="shop"></div>
 </div></section>
 
@@ -187,6 +258,7 @@ body:not(.kid) .ko{display:none!important}
   <h2 id="logName" style="text-align:center"></h2>
   <div class="step"><button id="minus" aria-label="Less">−</button><output id="qty"></output><button id="plus" aria-label="More">+</button></div>
   <div class="preview" id="logPrev"></div>
+  <p class="hint" id="logHint" hidden></p>
   <div class="when" id="when"><button data-d="0" aria-pressed="true">Today</button><button data-d="1" aria-pressed="false">Yesterday</button><button data-d="2" aria-pressed="false">2 days ago</button></div>
   <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="logGo">Add points</button></div>
 </div></div>
@@ -208,6 +280,17 @@ body:not(.kid) .ko{display:none!important}
   <p class="preview" id="wsPrev" style="margin:0"></p>
   <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="wsGo">Put it in the shop</button></div>
 </div></div>
+
+<!-- new reward dialog (also where a dropped picture lands) -->
+<div class="ov" id="rwOv" role="dialog" aria-modal="true" aria-labelledby="rwT"><div class="box">
+  <h2 id="rwT" style="text-align:center">New treat</h2>
+  <button type="button" id="rwDrop"><span id="rwPicBox"></span><span class="note" id="rwPicNote"></span></button>
+  <label class="fld">Name<input id="rwName" maxlength="30" placeholder="Kitty backpack"></label>
+  <label class="fld">Price in paw points<input id="rwCost" type="number" min="1" step="1" inputmode="numeric"></label>
+  <p class="preview" id="rwPrev" style="margin:0"></p>
+  <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="rwGo">Add to the shop</button></div>
+</div></div>
+<input type="file" accept="image/*" id="picIn" hidden>
 
 <!-- message dialog -->
 <div class="ov" id="msgOv" role="dialog" aria-modal="true" aria-labelledby="msgT"><div class="box">
@@ -244,20 +327,31 @@ body:not(.kid) .ko{display:none!important}
     <p style="margin:0" id="kidStatus"></p>
     <div class="btns"><button class="hot" id="kidMake">Make her link</button><button id="kidCopy">Copy her link</button><button class="ghost" id="kidOff">Turn off her link</button></div>
     <input id="kidLink" readonly aria-label="Her link" hidden>
-    <p class="note" style="margin:0">Open her link on her iPad or phone, then use Share → Add to Home Screen so it opens like an app. She sees her paw points, the treats and what she did, and can add to her wish list. She can't change any points. Anyone with the link can see her page, so only share it with her.</p>
+    <p class="note" style="margin:0">Open her link on her iPad or phone, then use Share → Add to Home Screen so it opens like an app. She sees her paw points, the treats and what she did, picks the prize she's saving for, and can add to her wish list. Anyone with the link can see her page, so only share it with her.</p>
+    <div id="kidMore" hidden style="display:grid;gap:12px">
+      <h3>Points she adds herself</h3>
+      <div class="set"><label>Points a day that count straight away<input id="kCap" type="number" min="0" step="1" inputmode="numeric"></label></div>
+      <p class="note" style="margin:0">She taps what she did on her page. Anything over this waits in History until you tap Count it. 0 turns it off.</p>
+      <h3>A note for her</h3>
+      <div class="icons" id="nStk"></div>
+      <div class="set"><label>Your note<input id="nText" maxlength="120" placeholder="So proud of your big bike ride!"></label></div>
+      <div class="btns"><button class="hot" id="nGo">Put it on her page</button><button class="ghost" id="nOff">Take it down</button></div>
+      <p class="note" id="nNow" style="margin:0"></p>
+    </div>
   </div>
 
   <div class="pp">
     <h2>Activities and points</h2>
-    <p class="note" style="margin:0">Per hour lets your kid log in 15-minute steps. Example: Bike ride at 25 points per hour, so a 2-hour ride earns 50.</p>
+    <p class="note" style="margin:0">Per hour logs in 15-minute steps: Walking at 20 points an hour, so 2 hours earns 40. A special pays more for longer in one go: Bike ride pays $1 for 1 hour, $5 for 2 hours and $10 for 3 hours. In between pays the step below.</p>
     <div class="ed head"><span>Icon</span><span>Activity</span><span class="n">Points</span><span class="u">Per</span><span></span></div>
     <div id="edActs" style="display:grid;gap:10px"></div>
     <button class="ghost" id="addAct">Add activity</button>
   </div>
 
-  <div class="pp">
+  <div class="pp" id="rwPanel">
     <h2>Rewards</h2>
-    <div class="ed r head"><span>Icon</span><span>Reward</span><span>Cost</span><span></span></div>
+    <p class="note" style="margin:0" id="rwTip"></p>
+    <div class="ed r head"><span>Icon</span><span>Picture</span><span>Reward</span><span>Cost</span><span></span></div>
     <div id="edRw" style="display:grid;gap:10px"></div>
     <button class="ghost" id="addRw">Add reward</button>
   </div>
@@ -283,6 +377,7 @@ body:not(.kid) .ko{display:none!important}
   </div>
 </div></div></div>
 
+<div class="yay" id="yay" hidden role="alertdialog" aria-modal="true" aria-labelledby="yayT" aria-describedby="yayB"><div class="yb"><div class="yc" id="yayC"></div><h2 id="yayT"></h2><p id="yayB" style="margin:0;font-weight:800;font-size:18px"></p><button class="hot" id="yayGo">Nya! 🐾</button></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -306,13 +401,13 @@ const KITTY=[
   {id:'k10',icon:'😺',name:'Kitty pajamas',cost:500},
   {id:'k11',icon:'☕',name:'Cat café visit',cost:600}];
 const ACTS=[
-  {id:'b1',icon:'🚲',name:'Bike ride',pts:25,unit:'hour'},
+  {id:'b1',icon:'🚲',name:'Bike ride',pts:20,unit:'hour',tiers:[{h:1,pts:20},{h:2,pts:100},{h:3,pts:200}]},
   {id:'b2',icon:'🎒',name:'Empty school bag',pts:5,unit:'time'},
   {id:'b3',icon:'🎨',name:'Did art',pts:10,unit:'time'},
   {id:'b4',icon:'🏃',name:'Running club',pts:15,unit:'time'},
   {id:'b5',icon:'🚶',name:'Walking',pts:20,unit:'hour'}];
-const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),
- acts:ACTS.map(x=>({...x})),actsV:2,
+const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),selfCap:10,
+ acts:ACTS.map(x=>({...x,tiers:x.tiers&&x.tiers.map(t=>({...t}))})),actsV:2,tiersV:1,
  rewards:[
   {id:'r1',icon:'🍦',name:'Ice cream trip',cost:60},
   {id:'r5',icon:'🌸',name:'Kitty sticker pack',cost:50},
@@ -329,13 +424,16 @@ if(hotData&&hotData.v)S=hotData;
 if(!S||!S.v)S=fresh();
 function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New building set'){r.name='Giant kitty plushie';r.icon='🐱'}if(r.id==='r3'&&r.name==='Pick movie night')r.name='Anime movie night'}
   if(d.kitty!==2&&Array.isArray(d.rewards)){for(const k of KITTY)if(!d.rewards.some(r=>r.id===k.id))d.rewards.push({...k});d.kitty=2}
-  if(d.actsV!==2&&Array.isArray(d.acts)){d.acts=ACTS.map(x=>({...x}));d.actsV=2;d.cfgAt=Date.now()}
+  if(d.actsV!==2&&Array.isArray(d.acts)){d.acts=ACTS.map(x=>({...x,tiers:x.tiers&&x.tiers.map(t=>({...t}))}));d.actsV=2;d.cfgAt=Date.now()}
+  // tiersV 1: Bike ride gets its special ($1 for 1 hour, $5 for 2, $10 for 3, in one go), priced at this cafe's rate
+  if(d.tiersV!==1&&Array.isArray(d.acts)){const b=d.acts.find(a=>a.id==='b1'),r=Math.max(1,Math.round(+d.rate)||20);
+    if(b&&b.unit==='hour'&&!b.tiers)b.tiers=[{h:1,pts:r},{h:2,pts:5*r},{h:3,pts:10*r}];d.tiersV=1;d.cfgAt=Date.now()}
   return d}
 kittify(S);
 let db=null,docRef=null,remoteReady=false;
 const KID=(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
 if(KID)document.body.classList.add('kid');
-const K={key:'',unsub:null,wishes:[],last:'',t:0,icon:'🧸'};
+const K={key:'',unsub:null,wishes:[],last:'',t:0,icon:'🧸',v:null,nStk:'🌟',busy:false,noteNew:0};
 const F={cfg:window.LKC_FIREBASE,auth:null,user:null,ref:null,unsub:null,ready:false,t:0,members:[],cafe:null,state:'off'};
 S.gone=S.gone||[];
 
@@ -346,11 +444,30 @@ function balance(){return S.log.reduce((n,e)=>ok(e)?n+(isGain(e)?e.pts:-e.pts):n
 function reserved(){return S.log.reduce((n,e)=>e.status==='pending'&&!isGain(e)?n+e.pts:n,0)}
 const avail=()=>balance()-reserved();
 function lifetime(){return S.log.reduce((n,e)=>ok(e)&&e.type==='earn'?n+e.pts:n,0)}
-const usd=p=>'$'+(p/Math.max(1,S.rate)).toFixed(2);
+const rateNow=()=>Math.max(1,(KID&&K.v?K.v.rate:S.rate)||20);
+const usd=p=>'$'+(p/rateNow()).toFixed(2);
+const cash$=p=>'$'+(p/rateNow()).toFixed(2).replace(/\.00$/,'');
 const LV=['Tiny kitten','Curious kitten','Cat buddy','Brave kitty','Moon kitty','Star kitty','Kitty princess','Legendary cat queen'];
 const STEP=250;
 const fmtQty=(q,u)=>u==='hour'?(q<1?Math.round(q*60)+' min':(q%1? q.toFixed(2).replace(/0$/,'')+' hours':q+(q===1?' hour':' hours'))):(q+(q===1?' time':' times'));
-const ptsFor=(a,q)=>Math.round(a.pts*q);
+// A special pays more for longer in one go: steps like {h:2,pts:100}. Under the first step she
+// gets a share of it; between steps, the step below; past the last, the last.
+const tiersOf=a=>a&&a.unit==='hour'&&Array.isArray(a.tiers)?a.tiers.map(s=>({h:+s.h,pts:Math.max(0,Math.round(+s.pts)||0)})).filter(s=>s.h>0).sort((x,y)=>x.h-y.h):[];
+function ptsFor(a,q){const T=tiersOf(a);if(!T.length)return Math.round(a.pts*q);
+  if(q<T[0].h-1e-9)return Math.round(T[0].pts*q/T[0].h);
+  return T.reduce((p,s)=>q>=s.h-1e-9?Math.max(p,s.pts):p,0)}
+const nextStep=(a,q)=>tiersOf(a).find(s=>s.h>q+1e-9);
+const clampQ=(a,q)=>a.unit==='hour'?Math.min(12,Math.max(.25,Math.round((+q||1)*4)/4)):Math.min(20,Math.max(1,Math.round(+q||1)));
+const hrs=h=>h+(h===1?' hour':' hours');
+const actSmall=(x,kid)=>{const T=tiersOf(x);return T.length?'Special in one go: '+T.map(s=>`${s.h}h ${cash$(s.pts)}`).join(' · '):`${x.pts} ${kid?'paw ':''}points ${x.unit==='hour'?'an hour':'each time'}`};
+// pictures on rewards: small JPEGs kept as data URLs in the cafe (no separate storage)
+const PIC=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const okPic=s=>typeof s==='string'&&s.length<200000&&PIC.test(s);
+const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const picOrIcon=r=>okPic(r.img)?`<img class="pic" src="${r.img}" alt="">`:`<span class="ic">${esc(r.icon)}</span>`;
+// what she adds herself from her page: up to selfCap points a day count at once
+const capOf=()=>S.selfCap==null?10:Math.max(0,Math.round(+S.selfCap)||0);
+const herUsed=t=>{const d=new Date(t).toDateString();return S.log.reduce((n,e)=>e.by==='her'&&e.status==='ok'&&new Date(e.t).toDateString()===d?n+e.pts:n,0)};
 
 // ---------- save / sync ----------
 let saveT;
@@ -419,8 +536,8 @@ const ago=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.t
   return same?'Today '+tm:(d.toDateString()===y.toDateString()?'Yesterday '+tm:d.toLocaleDateString([], {month:'short',day:'numeric'}))};
 function line(e,controls){
   const plus=isGain(e)&&e.pts>=0;
-  const desc=e.type==='earn'?fmtQty(e.qty,e.unit):e.type==='bonus'?'Bonus':e.type==='cash'?'Paid out':'Treat';
-  const pill=e.status==='pending'?'<span class="pill wait">Not counted yet</span>':e.status==='no'?'<span class="pill no">Not counted</span>':'';
+  const desc=(e.type==='earn'?fmtQty(e.qty,e.unit):e.type==='bonus'?'Bonus':e.type==='cash'?'Paid out':'Treat')+(e.by==='her'?(KID?' · you added it':' · she added it'):'');
+  const pill=e.pill?`<span class="pill wait">${esc(e.pill)}</span>`:e.status==='pending'?`<span class="pill wait">${KID?'Waiting for a grown-up':'Not counted yet'}</span>`:e.status==='no'?'<span class="pill no">Not counted</span>':'';
   return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?'+':'−'}${Math.abs(e.pts)}</span>${controls||''}</li>`;
 }
 function render(){
@@ -431,25 +548,74 @@ function render(){
   $('bal').textContent=a;
   $('dol').textContent=usd(a);
   const life=lifetime();setLevel(life);
-  $('acts').innerHTML=S.acts.map(x=>`<button class="act" data-act="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${x.pts} points ${x.unit==='hour'?'an hour':'each time'}</small></button>`).join('')||'<p class="empty">Add activities in Settings.</p>';
+  $('acts').innerHTML=S.acts.map(x=>`<button class="act" data-act="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x))}</small></button>`).join('')||'<p class="empty">Add activities in Settings.</p>';
   const rate=Math.max(1,S.rate);
   $('shop').innerHTML=S.rewards.slice().sort((x,y)=>x.cost-y.cost).map(r=>{
     const g=r.id===S.goal,can=a>=r.cost;
-    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My goal</span>':''}<span class="ic">${esc(r.icon)}</span><h3>${esc(r.name)}</h3><span class="cost">${r.cost} points</span>
+    return `<div class="rw${g?' goal':''}" data-rid="${esc(r.id)}">${g?'<span class="tag">Her prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${r.cost} points</span>
     <span class="need">${can?'Ready to give!':`${r.cost-a} more points to go`}</span>
-    <div class="row"><button data-buy="${esc(r.id)}" ${can?'':'disabled style="opacity:.45"'}>Give it</button><button class="ghost" data-goal="${esc(r.id)}" aria-label="Make ${esc(r.name)} the goal">${g?'★':'☆'}</button></div></div>`}).join('')+
-    `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} points = $1</span><span class="need">${a>=rate?`Up to $${Math.floor(a/rate)} can be paid out`:`${rate-a} more points for $1`}</span><div class="row"><button data-cash ${a>=rate?'':'disabled style="opacity:.45"'}>Pay out cash</button></div></div>`;
+    <div class="row"><button data-buy="${esc(r.id)}" ${can?'':'disabled style="opacity:.45"'}>Give it</button><button class="ghost" data-goal="${esc(r.id)}" aria-label="Make ${esc(r.name)} her prize" aria-pressed="${g}">${g?'★':'☆'}</button></div></div>`}).join('')+
+    `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} points = $1</span><span class="need">${a>=rate?`Up to $${Math.floor(a/rate)} can be paid out`:`${rate-a} more points for $1`}</span><div class="row"><button data-cash ${a>=rate?'':'disabled style="opacity:.45"'}>Pay out cash</button></div></div>`+
+    `<div class="rw add"><span class="ic">🖼️</span><h3>New treat</h3><span class="need">${FINE?'Drag a picture here from your computer, or click Add a treat.':'Tap Add a treat and pick a picture for it.'}</span><div class="row"><button data-newrw>Add a treat</button></div></div>`;
   $('didQ').textContent=name?`What did ${name} do?`:'What did she do?';
   $('hist').innerHTML=S.log.slice(0,40).map(e=>line(e,(e.status==='pending'?`<button class="ghost" data-ok="${esc(e.id)}">Count it</button>`:'')+`<button class="x" data-rm="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">✕</button>`)).join('')||'<li class="empty">Tap an activity above when she does something great. It shows up here.</li>';
   const wk=new Date();wk.setHours(0,0,0,0);wk.setDate(wk.getDate()-((wk.getDay()+6)%7));
   const sum=f=>S.log.reduce((n,e)=>ok(e)&&f(e)?n+e.pts:n,0);
   const week=sum(e=>isGain(e)&&e.t>=wk.getTime()),treats=sum(e=>e.type==='spend'),paid=sum(e=>e.type==='cash');
   $('week').innerHTML=[[week+' pts','Earned since Monday, '+usd(week)],[life+' pts','Earned all time'],[treats+' pts','Spent on treats'],[usd(paid),'Paid out in cash']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
-  drawJar();
+  drawJar();renderAim(S.rewards.find(r=>r.id===S.goal)||null,Math.max(0,a),false);
   if($('parent').classList.contains('on'))renderParent();
   if(F.ready){kidWatch();kidSchedule()}
   renderWishes();
 }
+
+// ---------- kitty bar toward the prize, with milestones ----------
+const MS=[25,50,75,100],MSKEY=KID?'lkc.ms.kid':'lkc.ms';
+let yayNow=false;
+function renderAim(goal,have,kid){
+  $('aim').hidden=false;
+  const has=!!goal,who=S.kid.trim()||'She';
+  $('kbar').hidden=!has;$('aimPick').hidden=has;
+  $('aimPic').innerHTML=has?picOrIcon(goal):'<span class="ic">🎯</span>';
+  $('aimK').textContent=has?(kid?"You're saving for":`${who} is saving for`):'No prize picked yet';
+  $('aimName').textContent=has?goal.name:(kid?'Pick a prize to aim for!':'Pick a prize for her to aim for');
+  $('aimN').textContent=has?`${Math.min(have,goal.cost)} / ${goal.cost}`:'';
+  if(!has){$('aimMsg').textContent=kid?'Tap ☆ Aim for this on a treat in the shop.':'Tap ☆ on a treat in the Kitty shop.';return}
+  const p=Math.min(100,have/Math.max(1,goal.cost)*100),left=goal.cost-have;
+  $('kFill').style.width=p+'%';$('kCat').style.left=p+'%';
+  $('kCat').textContent=p>=100?'😻':p>=75?'😸':p>=50?'😺':'🐱';
+  $('kbar').querySelectorAll('.ms').forEach((m,i)=>m.classList.toggle('on',p>=MS[i]));
+  $('aimMsg').textContent=left<=0?(kid?'You have enough! Go tell a grown-up! 🎉':`${who} has enough! Tap Give it in the shop.`):(kid?`${left} more paw points to go!`:`${left} more points to go (${usd(left)})`);
+  msCheck(goal,have,kid);
+}
+$('aimPick').onclick=()=>$('shopBand').scrollIntoView({behavior:still.matches?'auto':'smooth'});
+// Each device remembers the last milestone it showed for this prize. Crossing a new one throws a party;
+// a new prize (or a new price) starts quietly from wherever the points are.
+function msCheck(goal,have,kid){
+  const key=(goal.id||goal.name)+'|'+goal.cost,pct=have/Math.max(1,goal.cost)*100,m=MS.reduce((n,x)=>pct>=x?x:n,0);
+  let st=null;try{st=JSON.parse(localStorage.getItem(MSKEY))}catch(e){}
+  const keep=()=>{try{localStorage.setItem(MSKEY,JSON.stringify({g:key,m}))}catch(e){}};
+  if(!st||st.g!==key){keep();return}
+  if(m===st.m)return;
+  keep();if(m>st.m)celebrate(m,goal,have,kid);
+}
+function celebrate(m,goal,have,kid){
+  const nm=goal.name,name=S.kid.trim(),who=name||'She',left=Math.max(0,goal.cost-have);
+  const T=kid?{25:['A QUARTER OF THE WAY!!',`Nya~! You've saved ${have} paw points for ${nm}. Keep going, superstar kitty!`],
+      50:['HALFWAY THERE!!!',`Purr-fect! You're halfway to ${nm}!`],
+      75:['ALMOST THERE!!!',`Only ${left} more paw points until ${nm}! So close!`],
+      100:['YOU DID IT!!!',`You have enough paw points for ${nm}! Go tell a grown-up!`]}
+    :{25:['A QUARTER OF THE WAY!!',`${who} has saved ${have} points toward ${nm}.`],
+      50:['HALFWAY THERE!!!',`${who} is halfway to ${nm}!`],
+      75:['ALMOST THERE!!!',`Only ${left} more points until ${nm}!`],
+      100:[(name?name.toUpperCase():'SHE')+' DID IT!!!',`${who} has enough for ${nm}. Tap Give it in the shop when it's time.`]};
+  if(m===100&&okPic(goal.img))$('yayC').innerHTML=`<img class="bigpic" src="${goal.img}" alt="">`;else $('yayC').textContent={25:'😺',50:'😸',75:'😻',100:'🏆'}[m];
+  $('yayT').textContent=T[m][0];$('yayB').textContent=T[m][1];
+  $('yay').hidden=false;yayNow=true;setTimeout(()=>$('yayGo').focus(),30);boom(3);
+}
+const yayOff=()=>{$('yay').hidden=true};
+$('yayGo').onclick=yayOff;
+$('yay').addEventListener('click',e=>{if(e.target===$('yay'))yayOff()});
 
 // ---------- overlays ----------
 const open=id=>{$(id).classList.add('on');setTimeout(()=>$(id).querySelector('button:not([disabled])')?.focus(),20)};
@@ -457,9 +623,10 @@ const close=id=>$(id).classList.remove('on');
 document.querySelectorAll('.ov').forEach(o=>{
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))close(o.id)});
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.ov.on')].pop();if(o)close(o.id);else if($('parent').classList.contains('on'))closeParent()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('yay').hidden){yayOff();return}const o=[...document.querySelectorAll('.ov.on')].pop();if(o)close(o.id);else if($('parent').classList.contains('on'))closeParent()}});
 function message(icon,title,body,buttons){
-  $('msgIc').textContent=icon;$('msgT').textContent=title;$('msgB').textContent=body;
+  if(icon&&icon.img)$('msgIc').innerHTML=`<img class="bigpic" src="${icon.img}" alt="">`;else $('msgIc').textContent=icon;
+  $('msgT').textContent=title;$('msgB').textContent=body;
   $('msgBtns').innerHTML='';
   (buttons||[{t:'Yay! Nya~',hot:1}]).forEach(b=>{const el=document.createElement('button');el.textContent=b.t;if(b.hot)el.className='hot';else el.className='ghost';el.onclick=()=>{close('msgOv');b.fn&&b.fn()};$('msgBtns').append(el)});
   open('msgOv');
@@ -482,34 +649,42 @@ let cur=null,q=1,day=0;
 const setDay=()=>$('when').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===day)));
 $('when').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){day=+b.dataset.d;setDay()}});
 function showQty(){
+  const p=ptsFor(cur,q),ns=nextStep(cur,q);
   $('qty').textContent=fmtQty(q,cur.unit);
-  $('logPrev').textContent=`= ${ptsFor(cur,q)} points (${usd(ptsFor(cur,q))})`;
+  $('logPrev').textContent=KID?`= ${p} paw points`:`= ${p} points (${usd(p)})`;
+  let h=ns?`Keep going! ${hrs(ns.h)} in one go = ${ns.pts} ${KID?'paw ':''}points (${cash$(ns.pts)})`:'';
+  if(KID&&K.v&&p>kidEst(K.v).left)h=`A grown-up checks this one first, then you get ${p} paw points.`;
+  $('logHint').hidden=!h;$('logHint').textContent=h;
 }
+function openLog(){q=1;day=0;setDay();$('logIc').textContent=cur.icon;$('logName').textContent=cur.name;
+  $('when').hidden=!!KID;$('logGo').textContent=KID?'Add it!':'Add points';showQty();open('logOv')}
 $('acts').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
-  cur=S.acts.find(x=>x.id===b.dataset.act);if(!cur)return;
-  q=1;day=0;setDay();$('logIc').textContent=cur.icon;$('logName').textContent=cur.name;showQty();open('logOv');
+  cur=S.acts.find(x=>x.id===b.dataset.act);if(!cur)return;openLog();
 });
 $('minus').onclick=()=>{const s=cur.unit==='hour'?.25:1;q=Math.max(s,+(q-s).toFixed(2));showQty()};
 $('plus').onclick=()=>{const s=cur.unit==='hour'?.25:1;q=Math.min(cur.unit==='hour'?12:20,+(q+s).toFixed(2));showQty()};
 $('logGo').onclick=()=>{
+  if(KID){kidSend();return}
   const p=ptsFor(cur,q);remember();
   const when=new Date();when.setDate(when.getDate()-day);
   S.log.unshift({id:uid(),t:when.getTime(),type:'earn',name:cur.name,icon:cur.icon,qty:q,unit:cur.unit,pts:p,status:'ok'});
   S.log.sort((x,y)=>y.t-x.t);
-  close('logOv');save();boom();
-  message('😻',`+${p} paw points!`,`${cur.name}, ${fmtQty(q,cur.unit)}. Purr-fect job${S.kid.trim()?', '+S.kid.trim():''}!`);toast(`+${p} points`,true);
+  close('logOv');yayNow=false;save();boom();
+  if(!yayNow)message('😻',`+${p} paw points!`,`${cur.name}, ${fmtQty(q,cur.unit)}. Purr-fect job${S.kid.trim()?', '+S.kid.trim():''}!`);toast(`+${p} points`,true);
 };
 
 // ---------- shop ----------
 let cash=1;
 const showCash=()=>{$('cAmt').textContent='$'+cash;$('cPrev').textContent=`costs ${cash*Math.max(1,S.rate)} points`};
 $('shop').addEventListener('click',e=>{
+  const am=e.target.closest('[data-aim]');if(am){if(KID)kidPick(am.dataset.aim);return}
+  if(e.target.closest('[data-newrw]')){openNewRw('','');return}
   const g=e.target.closest('[data-goal]');
   if(g){S.goal=S.goal===g.dataset.goal?'':g.dataset.goal;save(1);return}
   const by=e.target.closest('[data-buy]');
   if(by){const r=S.rewards.find(x=>x.id===by.dataset.buy);if(!r||avail()<r.cost)return;
-    message(r.icon,`Give ${r.name}?`,`This uses ${r.cost} of ${avail()} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
+    message(okPic(r.img)?{img:r.img}:r.icon,`Give ${r.name}?`,`This uses ${r.cost} of ${avail()} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
       remember();S.log.unshift({id:uid(),t:Date.now(),type:'spend',name:r.name,icon:r.icon,pts:r.cost,status:'ok'});
       if(S.goal===r.id)S.goal='';save();boom();toast(`Treat time: ${r.name}`,true)}}]);return}
   if(e.target.closest('[data-cash]')){cash=1;showCash();open('cashOv')}
@@ -534,8 +709,10 @@ $('closeParent').onclick=closeParent;
 function renderParent(full){
   renderFam();renderKidBox();
   if(!full)return;
-  $('edActs').innerHTML=S.acts.map(a=>`<div class="ed" data-id="${esc(a.id)}"><input class="e" data-f="icon" value="${esc(a.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(a.name)}" aria-label="Activity name" maxlength="30"><input class="n" data-f="pts" type="number" min="0" step="1" value="${a.pts}" aria-label="Points"><select class="u" data-f="unit" aria-label="Per"><option value="hour"${a.unit==='hour'?' selected':''}>per hour</option><option value="time"${a.unit==='time'?' selected':''}>each time</option></select><button data-del aria-label="Delete ${esc(a.name)}">✕</button></div>`).join('');
-  $('edRw').innerHTML=S.rewards.map(r=>`<div class="ed r" data-id="${esc(r.id)}"><input class="e" data-f="icon" value="${esc(r.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(r.name)}" aria-label="Reward name" maxlength="30"><input class="n" data-f="cost" type="number" min="1" step="1" value="${r.cost}" aria-label="Cost in points"><button data-del aria-label="Delete ${esc(r.name)}">✕</button></div>`).join('');
+  $('edActs').innerHTML=S.acts.map(a=>{const T=a.unit==='hour'&&Array.isArray(a.tiers)?a.tiers:[];
+    return `<div data-id="${esc(a.id)}" style="display:grid;gap:8px"><div class="ed"><input class="e" data-f="icon" value="${esc(a.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(a.name)}" aria-label="Activity name" maxlength="30"><input class="n" data-f="pts" type="number" min="0" step="1" value="${a.pts}" aria-label="Points"${T.length?' disabled title="The special sets the points"':''}><select class="u" data-f="unit" aria-label="Per"><option value="hour"${a.unit==='hour'?' selected':''}>per hour</option><option value="time"${a.unit==='time'?' selected':''}>each time</option></select><button data-del aria-label="Delete ${esc(a.name)}">✕</button></div>${a.unit==='hour'?`<div class="tiers">${T.length?'<span class="note">🎟️ Special, all in one go. Under the first step she gets a share of it; in between pays the step below.</span>':''}${T.map((t,i)=>`<div class="tier" data-ti="${i}"><input type="number" data-tf="h" min="0.25" step="0.25" value="${+t.h}" aria-label="Hours in one go"><span>hours in one go =</span><input type="number" data-tf="pts" min="0" step="1" value="${+t.pts}" aria-label="Points for ${+t.h} hours"><span>points <b class="td">${usd(+t.pts)}</b></span><button class="x" data-tdel aria-label="Remove this step">✕</button></div>`).join('')}<button class="ghost sm" data-tadd>${T.length?'＋ Add a step':'＋ Add a special for longer in one go'}</button></div>`:''}</div>`}).join('');
+  $('rwTip').textContent=FINE?'Drag a picture from your computer onto a reward to give it that picture, or onto this box for a new treat.':'Tap 🖼️ to give a reward a picture from your photos.';
+  $('edRw').innerHTML=S.rewards.map(r=>`<div class="ed r" data-id="${esc(r.id)}"><input class="e" data-f="icon" value="${esc(r.icon)}" aria-label="Icon" maxlength="4"><button class="pb" data-pic aria-label="Picture for ${esc(r.name)}">${okPic(r.img)?`<img src="${r.img}" alt="">`:'🖼️'}</button><input data-f="name" value="${esc(r.name)}" aria-label="Reward name" maxlength="30"><input class="n" data-f="cost" type="number" min="1" step="1" value="${r.cost}" aria-label="Cost in points"><button data-del aria-label="Delete ${esc(r.name)}">✕</button></div>`).join('');
   $('sName').value=S.kid;$('sRate').value=S.rate;
   rateNote();
   $('syncNote').textContent=remoteReady?'Saved online for this page, so it shows the same on every device you open it on. Copy a backup now and then too.':'Saved in this browser only. Copy a backup now and then, or to move to another device.';
@@ -545,9 +722,9 @@ function rateNote(){const b=S.acts.find(a=>a.unit==='hour')||S.acts[0];
 function bindEditor(box,list,blank){
   box.addEventListener('input',e=>{
     const row=e.target.closest('[data-id]');const it=list().find(x=>x.id===row?.dataset.id);if(!it)return;
-    const f=e.target.dataset.f;let v=e.target.value;
+    const f=e.target.dataset.f;if(!f)return;let v=e.target.value;
     if(f==='pts'||f==='cost')v=Math.max(0,Math.round(+v||0));
-    it[f]=v;save(1);rateNote();
+    it[f]=v;save(1);rateNote();if(f==='unit')renderParent(true);
   });
   box.addEventListener('click',e=>{
     if(!e.target.closest('[data-del]'))return;
@@ -558,6 +735,28 @@ function bindEditor(box,list,blank){
 }
 bindEditor($('edActs'),()=>S.acts);
 bindEditor($('edRw'),()=>S.rewards);
+// the steps of a special
+$('edActs').addEventListener('input',e=>{
+  const tf=e.target.dataset.tf;if(!tf)return;
+  const a=S.acts.find(x=>x.id===e.target.closest('[data-id]').dataset.id),i=+e.target.closest('[data-ti]').dataset.ti;
+  if(!a||!a.tiers||!a.tiers[i])return;const v=+e.target.value;
+  if(tf==='h'){if(!(v>0))return;a.tiers[i].h=Math.round(v*4)/4}
+  else{a.tiers[i].pts=Math.max(0,Math.round(v)||0);e.target.closest('.tier').querySelector('.td').textContent=usd(a.tiers[i].pts)}
+  save(1);rateNote();
+});
+$('edActs').addEventListener('click',e=>{
+  const ad=e.target.closest('[data-tadd]'),dl=e.target.closest('[data-tdel]');if(!ad&&!dl)return;
+  const a=S.acts.find(x=>x.id===e.target.closest('[data-id]').dataset.id);if(!a)return;
+  if(ad){const T=tiersOf(a),l=T[T.length-1];a.tiers=[...(Array.isArray(a.tiers)?a.tiers:[]),l?{h:l.h+1,pts:l.pts*2}:{h:1,pts:Math.max(1,a.pts)}]}
+  else{a.tiers.splice(+dl.closest('[data-ti]').dataset.ti,1);if(!a.tiers.length)delete a.tiers}
+  save(1);renderParent(true);
+});
+$('edRw').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pic]');if(!b)return;
+  const id=b.closest('[data-id]').dataset.id,r=S.rewards.find(x=>x.id===id);if(!r)return;
+  if(okPic(r.img))message({img:r.img},`Picture for ${r.name}`,'Pick a new one, or go back to the icon.',[{t:'Use the icon',fn:()=>{delete r.img;save(1);renderParent(true)}},{t:'Pick a new one',hot:1,fn:()=>choosePic({kind:'rw',id})}]);
+  else choosePic({kind:'rw',id});
+});
 $('addAct').onclick=()=>{S.acts.push({id:uid(),icon:'⭐',name:'New activity',pts:10,unit:'time'});save(1);renderParent(true);$('edActs').lastElementChild.querySelector('[data-f=name]').select()};
 $('addRw').onclick=()=>{S.rewards.push({id:uid(),icon:'🎁',name:'New reward',cost:100});save(1);renderParent(true);$('edRw').lastElementChild.querySelector('[data-f=name]').select()};
 $('sName').oninput=e=>{S.kid=e.target.value;save(1)};
@@ -579,14 +778,92 @@ $('restore').onclick=()=>{
 };
 $('resetAll').onclick=()=>message('🧨','Start over?','Points, history, activities and rewards all go back to the start. Copy a backup first if you might want them.',[{t:'Keep everything',hot:1},{t:'Start over',fn:()=>{const k=S.kid,g=[...(S.gone||[]),...S.log.map(e=>e.id)];S=fresh();S.kid=k;S.gone=g;save(1);renderParent(true);toast('Fresh start')}}]);
 
+// ---------- pictures for rewards ----------
+// A dropped or picked image becomes a small JPEG (220px at most, about 10 to 25 KB) kept in the reward
+// as a data URL. All pictures together stay under PICMAX so the cafe stays well inside Firestore's
+// 1 MiB a document (her page's summary carries them too).
+const PICMAX=450000;
+const picBytes=skip=>S.rewards.reduce((n,r)=>r.id!==skip&&okPic(r.img)?n+r.img.length:n,0);
+function toPic(blob){return new Promise((ok,no)=>{
+  if(!blob||!/^image\//.test(blob.type||''))return no('type');
+  const url=URL.createObjectURL(blob),im=new Image(),done=()=>URL.revokeObjectURL(url);
+  im.onload=()=>{try{
+    const M=220,z=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*z)),h=Math.max(1,Math.round(im.naturalHeight*z));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+    let qq=.82,d=c.toDataURL('image/jpeg',qq);while(d.length>26000&&qq>.35){qq-=.12;d=c.toDataURL('image/jpeg',qq)}
+    done();okPic(d)?ok(d):no('pic')}catch(e){done();no(e)}};
+  im.onerror=()=>{done();no('load')};im.src=url})}
+function nameFrom(f){let n=String(f||'');try{n=decodeURIComponent(n)}catch(e){}
+  n=n.replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_+-]+/g,' ').replace(/\s+/g,' ').trim();
+  if(n.length<2||!/[a-z]{2}/i.test(n)||/^(img|image|dsc|pxl|photo|screenshot|screen shot|download|unnamed)\b/i.test(n))return '';
+  return (n[0].toUpperCase()+n.slice(1)).slice(0,30)}
+let nw={img:''},picFor=null;
+function openNewRw(img,name){nw={img:img||''};$('rwName').value=name||'';$('rwCost').value=100;showNewRw();rwPrev();open('rwOv');setTimeout(()=>$('rwName').focus(),40)}
+function showNewRw(){const has=okPic(nw.img);
+  $('rwPicBox').innerHTML=has?`<img class="bigpic" src="${nw.img}" alt="">`:'<span class="ic">🖼️</span>';
+  $('rwPicNote').textContent=has?(FINE?'Click or drop another to change it':'Tap to pick a different picture'):(FINE?'Drag a picture here, or click to pick one':'Tap to pick a picture');
+  $('rwDrop').setAttribute('aria-label',has?'Change the picture':'Pick a picture')}
+const rwPrev=()=>{const c=Math.round(+$('rwCost').value)||0;$('rwPrev').textContent=c>0?`= ${usd(c)} at your rate`:''};
+$('rwCost').oninput=rwPrev;
+$('rwDrop').onclick=()=>choosePic({kind:'dlg'});
+$('rwGo').onclick=()=>{
+  const name=$('rwName').value.trim(),c=Math.round(+$('rwCost').value);
+  if(!name){toast('Give the treat a name');$('rwName').focus();return}
+  if(!(c>=1)){toast('Set a price in paw points');$('rwCost').focus();return}
+  const img=okPic(nw.img)?nw.img:'';
+  if(img&&picBytes()+img.length>PICMAX){toast('Lots of pictures already. Take one off another treat first.');return}
+  S.rewards.push({id:uid(),icon:'🎁',name,cost:c,...(img?{img}:{})});save(1);close('rwOv');
+  if($('parent').classList.contains('on'))renderParent(true);toast(`${name} is in the shop`);
+};
+function choosePic(t){picFor=t;$('picIn').click()}
+$('picIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!picFor)return;
+  try{usePic(picFor,await toPic(f),nameFrom(f.name))}catch(x){toast("Couldn't use that picture")}};
+function usePic(t,img,name){
+  if(t.kind==='dlg'){nw.img=img;showNewRw();if(!$('rwName').value&&name)$('rwName').value=name;return}
+  if(t.kind==='new'){openNewRw(img,name);return}
+  const r=S.rewards.find(x=>x.id===t.id);if(!r)return;
+  if(picBytes(r.id)+img.length>PICMAX){toast('Lots of pictures already. Take one off another treat first.');return}
+  r.img=img;save(1);if($('parent').classList.contains('on'))renderParent(true);toast(`New picture for ${r.name}`);
+}
+// Drag and drop on a computer: onto a treat (shop or Settings) gives it that picture; anywhere
+// else on the shop or the Rewards box makes a new treat. Only the grown-ups' page takes drops.
+if(!KID){
+  let dragT;
+  const picDrag=e=>[...((e.dataTransfer&&e.dataTransfer.types)||[])].some(t=>t==='Files'||t==='text/uri-list');
+  const dropAt=el=>{if(!el||!el.closest)return null;
+    if($('rwOv').classList.contains('on'))return el.closest('#rwOv')?{kind:'dlg',el:$('rwDrop')}:null;
+    if(document.querySelector('.ov.on'))return null;
+    const row=el.closest('#edRw [data-id]');if(row)return{kind:'rw',id:row.dataset.id,el:row};
+    if(el.closest('#rwPanel'))return{kind:'new',el:null};
+    if($('parent').classList.contains('on'))return null;
+    const card=el.closest('#shop [data-rid]');if(card)return{kind:'rw',id:card.dataset.rid,el:card};
+    if(el.closest('#shopBand'))return{kind:'new',el:null};
+    return null};
+  const unmark=()=>document.querySelectorAll('.dropon').forEach(x=>x.classList.remove('dropon'));
+  addEventListener('dragover',e=>{if(!picDrag(e))return;e.preventDefault();
+    const t=dropAt(e.target);e.dataTransfer.dropEffect=t?'copy':'none';
+    document.body.classList.add('drag');unmark();if(t&&t.el)t.el.classList.add('dropon');
+    clearTimeout(dragT);dragT=setTimeout(()=>{document.body.classList.remove('drag');unmark()},250)});
+  addEventListener('drop',async e=>{if(!picDrag(e))return;e.preventDefault();
+    clearTimeout(dragT);document.body.classList.remove('drag');unmark();
+    const t=dropAt(e.target);if(!t)return;
+    const f=[...(e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));
+    const url=((e.dataTransfer.getData('text/uri-list')||'').split(/\r?\n/).find(x=>/^(https?|data):/i.test(x.trim()))||'').trim();
+    if(!f&&!url){toast('Drop a picture file');return}
+    try{let blob=f,name=f?nameFrom(f.name):'';
+      if(!blob){const r=await fetch(url);blob=await r.blob();name=/^data:/i.test(url)?'':nameFrom(url.split(/[?#]/)[0].split('/').pop())}
+      usePic(t,await toPic(blob),name)}
+    catch(x){toast("Couldn't use that picture. Save it to your computer first, then drag the file in.")}});
+}
+
 // ---------- confetti ----------
 const fx=$('fx'),cx=fx.getContext('2d');let parts=[],raf=0;const HEART=new Path2D('M0 3C-6-2-5-7-2.5-7 -1-7 0-6 0-5 0-6 1-7 2.5-7 5-7 6-2 0 3Z');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-function boom(){
+function boom(n=1){
   if(still.matches)return;
   fx.width=innerWidth;fx.height=innerHeight;
   const cols=['#ff4fa3','#ffc94d','#b98bff','#ffffff','#7ee0d0','#ff9fd0'];
-  for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight/2.4,vx:(Math.random()-.5)*16,vy:Math.random()*-15-4,s:Math.random()*8+5,r:Math.random()*6,c:cols[i%cols.length],l:120,k:i%3!==0});
+  for(let b=0;b<n;b++)for(let i=0;i<140;i++)parts.push({x:innerWidth*(b+1)/(n+1),y:innerHeight/2.4,vx:(Math.random()-.5)*16,vy:Math.random()*-15-4,s:Math.random()*8+5,r:Math.random()*6,c:cols[i%cols.length],l:120,k:i%3!==0});
   if(!raf)tick();
 }
 function tick(){
@@ -734,19 +1011,56 @@ $('famCopy').onclick=async()=>{
 // that only her link carries. Her page reads that summary and may change only its wish list.
 const kdb=()=>firebase.firestore().collection('kidviews');
 const ST={new:'Sent to your grown-ups 💌',seen:'Your grown-ups saw this ♡',shop:'In the shop!'};
+// Her page can also add claims[] (things she did: {id,t,act,qty}) and pick ({id,t}, the prize she
+// aims for). The grown-ups' app turns them into log entries and the goal (kidAbsorb), working out the
+// points itself, so nothing she writes can set her balance.
 function kidSummary(){
-  const g=S.rewards.find(r=>r.id===S.goal),pick=({name,icon,cost})=>({name,icon,cost});
+  const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img})=>({id,name,icon,cost,img:okPic(img)?img:undefined});
   return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),
     goal:g?pick(g):null,rewards:S.rewards.map(pick),
-    recent:S.log.filter(e=>e.status==='ok').slice(0,15).map(({id,t,type,name,icon,qty,unit,pts,status})=>({id,t,type,name,icon,qty,unit,pts,status}))}));
+    acts:S.acts.map(({id,icon,name,pts,unit,tiers})=>({id,icon,name,pts,unit,tiers:tiersOf({unit,tiers}).length?tiersOf({unit,tiers}):undefined})),
+    selfCap:capOf(),selfDay:new Date().toDateString(),selfUsed:herUsed(Date.now()),
+    note:S.note&&S.note.text?{text:S.note.text,sticker:S.note.sticker||'',t:S.note.t||0}:null,
+    recent:S.log.filter(e=>e.status==='ok'||(e.status==='pending'&&e.by==='her')).slice(0,15).map(({id,t,type,name,icon,qty,unit,pts,status,by})=>({id,t,type,name,icon,qty,unit,pts,status,by}))}));
 }
-function kidSchedule(){if(!S.kidKey||!F.ready)return;const j=JSON.stringify(kidSummary());if(j===K.last)return;clearTimeout(K.t);K.t=setTimeout(()=>kidPush(j),900)}
+function kidSchedule(){if(!S.kidKey||!F.ready)return;const j=JSON.stringify(kidSummary());if(j===K.last||j===K.next)return;K.next=j;clearTimeout(K.t);K.t=setTimeout(()=>{K.next='';kidPush(j)},900)}
 async function kidPush(j){if(!F.ready||!S.kidKey)return;try{await kdb().doc(S.kidKey).update({...JSON.parse(j),updatedAt:Date.now()});K.last=j}catch(e){}}
 function kidWatch(){
   if(K.key===(S.kidKey||''))return;
   if(K.unsub)K.unsub();K.unsub=null;K.key=S.kidKey||'';K.wishes=[];K.last='';
   if(!K.key){renderWishes();return}
-  K.unsub=kdb().doc(K.key).onSnapshot(x=>{K.wishes=x.exists?(x.data().wishes||[]):[];renderWishes();renderKidBox()},()=>{});
+  K.unsub=kdb().doc(K.key).onSnapshot(x=>{const d=x.exists?x.data():{};K.wishes=d.wishes||[];renderWishes();renderKidBox();kidAbsorb(d)},()=>{});
+}
+// Turn what her page sent into the cafe: each claim becomes an entry with the fixed id 'c'+claim.id
+// (so two phones doing it at once make the same entry). Up to capOf() points a day count at once;
+// the rest waits as 'pending' for Count it. Then clear what was taken, in the same write as a fresh summary.
+function kidAbsorb(d){
+  if(!F.ready||!S.kidKey)return;
+  K.lastDoc=d;if(K.busy){K.again=true;return}
+  const claims=Array.isArray(d.claims)?d.claims.slice(0,30):[],pk=d.pick&&typeof d.pick==='object'?d.pick:null;
+  if(!claims.length&&!pk)return;
+  const took=new Set(),got=[];let cfg=false;
+  for(const c of claims.slice().sort((x,y)=>(+x.t||0)-(+y.t||0))){
+    if(!c||typeof c.id!=='string')continue;took.add(c.id);
+    const id='c'+c.id.replace(/[^A-Za-z0-9]/g,'').slice(0,12);
+    if(S.log.some(e=>e.id===id)||S.gone.includes(id))continue;
+    const a=S.acts.find(x=>x.id===c.act);if(!a)continue;
+    const q=clampQ(a,c.qty),t=Math.min(Date.now(),Math.max(Date.now()-7*864e5,+c.t||Date.now())),pts=ptsFor(a,q);
+    const e={id,t,type:'earn',name:a.name,icon:a.icon,qty:q,unit:a.unit,pts,status:herUsed(t)+pts<=capOf()?'ok':'pending',by:'her'};
+    S.log.push(e);got.push(e);
+  }
+  const pr=pk&&S.rewards.find(r=>r.id===pk.id);
+  if(pr&&S.goal!==pr.id){S.goal=pr.id;cfg=true}
+  if(got.length)S.log.sort((x,y)=>y.t-x.t);
+  if(got.length||cfg)save(cfg?1:0);
+  const who=S.kid.trim()||'She';
+  if(got.length===1){const e=got[0];toast(e.status==='ok'?`${who} added ${e.name}: +${e.pts}`:`${who} added ${e.name} (${e.pts} points). Tap Count it in History.`)}
+  else if(got.length)toast(`${who} added ${got.length} things. Check History.`);
+  else if(cfg)toast(`${who} is saving for ${pr.name}`);
+  K.busy=true;
+  kvEdit(S.kidKey,v=>{const sum=kidSummary();K.last=JSON.stringify(sum);
+    return{...sum,claims:(Array.isArray(v.claims)?v.claims:[]).filter(c=>!(c&&took.has(c.id))),pick:v.pick&&pk&&v.pick.id===pk.id&&v.pick.t===pk.t?null:(v.pick||null),updatedAt:Date.now()}})
+    .catch(()=>{K.last=''}).finally(()=>{K.busy=false;if(K.again){K.again=false;kidAbsorb(K.lastDoc)}});
 }
 function kidLink(){return location.origin+location.pathname+'?kid='+(S.kidKey||'')}
 function renderKidBox(){
@@ -756,7 +1070,19 @@ function renderKidBox(){
   $('kidStatus').textContent=on?`Her link is on.${K.wishes.length?` ${K.wishes.length} wish${K.wishes.length===1?'':'es'} on her list.`:''}`:'Make a link just for her: she sees her points and can ask for things on a wish list.';
   $('kidMake').hidden=on;$('kidCopy').hidden=!on;$('kidOff').hidden=!on;
   $('kidLink').value=on?kidLink():'';
+  $('kidMore').hidden=!on;
+  if(document.activeElement!==$('kCap'))$('kCap').value=capOf();
+  const n=S.note&&S.note.text?S.note:null;
+  $('nNow').textContent=n?`On her page now: ${n.sticker||''} “${n.text}”`:'No note on her page right now.';
+  $('nOff').hidden=!n;
 }
+const STK=['🌟','💖','😻','🎉','👏','🌈','🍓','🦄','🏆','🐾'];
+$('nStk').innerHTML=STK.map(i=>`<button type="button" data-st="${i}" aria-pressed="${i===K.nStk}" aria-label="Sticker ${i}">${i}</button>`).join('');
+$('nStk').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;K.nStk=b.dataset.st;$('nStk').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('kCap').oninput=e=>{if(e.target.value==='')return;S.selfCap=Math.max(0,Math.round(+e.target.value)||0);save(1)};
+$('nGo').onclick=()=>{const t=$('nText').value.trim();if(!t){toast('Write a little note first');$('nText').focus();return}
+  S.note={text:t.slice(0,120),sticker:K.nStk,t:Date.now()};save(1);$('nText').value='';renderKidBox();toast('Your note is on her page')};
+$('nOff').onclick=()=>{S.note=null;save(1);renderKidBox();toast('Note taken down')};
 $('kidMake').onclick=async()=>{
   if(!F.ready)return;$('kidMake').disabled=true;
   try{const ref=kdb().doc();await ref.set({...kidSummary(),wishes:[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();toast('Her link is ready. Copy it and open it on her iPad.')}
@@ -766,7 +1092,8 @@ $('kidMake').onclick=async()=>{
 $('kidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kidLink());toast('Her link is copied')}catch(e){$('kidLink').hidden=false;$('kidLink').select();toast('Copy the link in the box')}};
 $('kidOff').onclick=()=>message('🔒','Turn off her link?','Her page and wish list stop working. You can make a new link any time.',[{t:'Keep it',hot:1},{t:'Turn it off',fn:async()=>{
   try{await kdb().doc(S.kidKey).delete()}catch(e){}S.kidKey='';save(1);kidWatch();renderKidBox();toast('Her link is off')}}]);
-async function wishEdit(key,fn){await firebase.firestore().runTransaction(async t=>{const ref=kdb().doc(key);const s=await t.get(ref);if(!s.exists)throw{code:'gone'};t.update(ref,{wishes:fn(s.data().wishes||[])})})}
+async function kvEdit(key,fn){await firebase.firestore().runTransaction(async t=>{const ref=kdb().doc(key);const s=await t.get(ref);if(!s.exists)throw{code:'gone'};t.update(ref,fn(s.data()))})}
+const wishEdit=(key,fn)=>kvEdit(key,d=>({wishes:fn(d.wishes||[])}));
 function renderWishes(list){
   const kid=!!KID,w=(list||(kid?K.wishes:K.wishes))||[];
   const show=kid?!!K.key:!!(F.ready&&S.kidKey);
@@ -807,19 +1134,63 @@ $('wishForm').addEventListener('submit',async e=>{
   catch(x){toast(x&&x.code==='full'?'Your list is full. Take something off first.':"Couldn't send it. Try again.")}
   $('wGo').disabled=false;
 });
+// What her own claims will add, worked out the same way the grown-ups' app will: claims the
+// grown-ups' app has not taken yet show at once, marked "On its way", so she sees her points go up.
+function kidEst(v){
+  const cap=Math.max(0,v.selfCap||0),used={},out=[],seen=new Set((v.recent||[]).map(e=>e.id));let add=0;
+  if(v.selfDay)used[v.selfDay]=v.selfUsed||0;
+  for(const c of (Array.isArray(v.claims)?v.claims:[]).slice().sort((x,y)=>(+x.t||0)-(+y.t||0))){
+    if(!c||seen.has('c'+c.id))continue;
+    const a=(v.acts||[]).find(x=>x.id===c.act);if(!a)continue;
+    const q=clampQ(a,c.qty),p=ptsFor(a,q),d=new Date(+c.t||Date.now()).toDateString(),u=used[d]||0,now=u+p<=cap;
+    if(now){used[d]=u+p;add+=p}
+    out.push({id:'c'+c.id,t:+c.t||Date.now(),type:'earn',name:a.name,icon:a.icon,qty:q,unit:a.unit,pts:p,status:'ok',by:'her',pill:now?'On its way ✨':'Waiting for a grown-up'});
+  }
+  return{list:out.reverse(),add,cap,left:Math.max(0,cap-(used[new Date().toDateString()]||0))};
+}
+const kidGoal=v=>(v.pick&&(v.rewards||[]).find(r=>r.id===v.pick.id))||v.goal||null;
 function renderKid(v){
-  K.name=v.kid||'';
+  K.v=v;K.name=v.kid||'';
   const t=K.name?K.name+"'s Little Kitty Cafe":'Little Kitty Cafe';$('title').textContent=t;document.title=t;
-  const a=Math.max(0,v.bal||0),rate=Math.max(1,v.rate||20);
-  $('bal').textContent=a;$('dol').textContent='$'+(a/rate).toFixed(2);setLevel(v.life||0);
+  const est=kidEst(v),a=Math.max(0,(v.bal||0)+est.add),rate=Math.max(1,v.rate||20),goal=kidGoal(v);
+  $('bal').textContent=a;$('dol').textContent='$'+(a/rate).toFixed(2);setLevel((v.life||0)+est.add);
   $('kidHello').textContent=`Hi ${K.name||'kitty'}! Here are your paw points. Keep it up!`;
-  drawJar(v.goal||null,a);
-  $('shop').innerHTML=(v.rewards||[]).slice().sort((x,y)=>x.cost-y.cost).map(r=>{const g=v.goal&&v.goal.name===r.name,can=a>=r.cost;
-    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My goal</span>':''}<span class="ic">${esc(r.icon)}</span><h3>${esc(r.name)}</h3><span class="cost">${r.cost} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${r.cost-a} more paw points to go`}</span></div>`}).join('')+
+  renderNote(v.note);
+  drawJar(goal,a);renderAim(goal,a,true);
+  $('shop').innerHTML=(v.rewards||[]).slice().sort((x,y)=>x.cost-y.cost).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
+    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${r.cost} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${r.cost-a} more paw points to go`}</span>${r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('')+
     `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} paw points = $1</span><span class="need">Your points are worth $${(a/rate).toFixed(2)}</span></div>`;
+  const can=est.cap>0&&Array.isArray(v.acts)&&v.acts.length>0;
+  $('kSelf').hidden=!can;
+  if(can){$('kacts').innerHTML=v.acts.map(x=>`<button class="act" data-kact="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x,true))}</small></button>`).join('');
+    $('kSelfNote').textContent=est.left>0?`Tap what you did. Up to ${est.cap} paw points a day count straight away (${est.left} left today). Bigger things wait for a grown-up to say OK.`:`You've added ${est.cap} paw points today, wow! New things wait for a grown-up to say OK.`}
   $('histT').textContent='What I did';
-  $('hist').innerHTML=(v.recent||[]).map(e=>line(e)).join('')||'<li class="empty">Your adventures will show up here.</li>';
+  $('hist').innerHTML=[...est.list,...(v.recent||[])].map(e=>line(e)).join('')||'<li class="empty">Your adventures will show up here.</li>';
   K.wishes=v.wishes||[];renderWishes();
+}
+function renderNote(n){
+  const has=!!(n&&n.text);$('noteCard').hidden=!has;if(!has)return;
+  $('noteStk').textContent=n.sticker||'💌';$('noteTxt').textContent=n.text;$('noteWhen').textContent='From your grown-ups · '+ago(n.t||Date.now());
+  let seen=0;try{seen=+localStorage.getItem('lkc.note.seen')||0}catch(e){}
+  if((n.t||0)>seen){K.noteNew=n.t||1;try{localStorage.setItem('lkc.note.seen',String(n.t||1))}catch(e){}boom()}
+  const fresh=K.noteNew===(n.t||1);$('noteNew').hidden=!fresh;$('noteCard').classList.toggle('fresh',fresh);
+}
+$('kacts').addEventListener('click',e=>{const b=e.target.closest('[data-kact]');if(!b||!K.v)return;cur=(K.v.acts||[]).find(x=>x.id===b.dataset.kact);if(cur)openLog()});
+async function kidSend(){
+  if(!K.v||!cur)return;
+  const a=cur,qq=clampQ(a,q),p=ptsFor(a,qq),now=p<=kidEst(K.v).left,c={id:uid(),t:Date.now(),act:a.id,qty:qq};
+  $('logGo').disabled=true;yayNow=false;
+  try{await kvEdit(KID,d=>{const l=Array.isArray(d.claims)?d.claims:[];if(l.length>=30)throw{code:'full'};return{claims:[...l,c]}});
+    close('logOv');
+    if(now){boom();if(!yayNow)message(a.icon,`+${p} paw points!`,`${a.name}, ${fmtQty(qq,a.unit)}. Purr-fect job!`,[{t:'Yay! Nya~',hot:1}])}
+    else message(a.icon,'Sent to your grown-ups!',`${a.name}, ${fmtQty(qq,a.unit)}. When a grown-up says OK, you get ${p} paw points!`);
+  }catch(x){toast(x&&x.code==='full'?'Lots of things are waiting already. Ask a grown-up to open their app.':"Couldn't send it. Try again.")}
+  $('logGo').disabled=false;
+}
+async function kidPick(id){
+  if(!K.v)return;const r=(K.v.rewards||[]).find(x=>x.id===id),g=kidGoal(K.v);if(!r||(g&&g.id===id))return;
+  const pick={id,t:Date.now()};renderKid({...K.v,pick});
+  try{await kvEdit(KID,()=>({pick}));toast(`Now saving for ${r.name}!`)}catch(e){toast("Couldn't pick it. Try again.")}
 }
 async function kidInit(){
   $('kidHello').textContent='Opening your kitty cafe…';
@@ -829,7 +1200,7 @@ async function kidInit(){
     if(!firebase.apps.length)firebase.initializeApp(F.cfg);
     K.key=KID;
     kdb().doc(KID).onSnapshot(x=>{
-      if(!x.exists){$('kidHello').textContent='This link is turned off. Ask a grown-up for a new one.';$('wishBand').hidden=true;return}
+      if(!x.exists){$('kidHello').textContent='This link is turned off. Ask a grown-up for a new one.';['wishBand','aim','kSelf','noteCard'].forEach(i=>$(i).hidden=true);return}
       renderKid(x.data());
     },()=>{$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."});
   }catch(e){$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."}
