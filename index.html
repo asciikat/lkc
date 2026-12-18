@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Kitty Cafe</title>
+<meta name="claude:search" content="A cute pastel kitty-themed rewards tracker a parent keeps for their kid: log what the kid did, like a bike ride or reading time, to add paw points, then trade points for cash or gifts. A kawaii cat jar with sparkly anime eyes fills with coins and hearts toward the goal reward. Settings set points per hour or per job, the points-to-dollars rate and the reward shop. Also called a chore chart, allowance tracker or reward chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffc8dd,#2a1838);--ink:light-dark(#4a1f4f,#ffe6f1);--card:light-dark(#fff5fa,#3d2350);
+--teal:light-dark(#cdb4ff,#1d0f29);--teal-ink:light-dark(#3a1846,#ffe6f1);--accent:#ff4fa3;--coin:#ffc94d;--soft:light-dark(#4a1f4f1f,#ffe6f124);--muted:light-dark(#7a4a7f,#d9b8e3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ffffff' opacity='.55'%3E%3Cpath d='M20 8l3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/%3E%3Ccircle cx='90' cy='70' r='3'/%3E%3Cpath d='M80 95l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Mochiy Pop One",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5.5vw,50px);font-weight:400}
+h2{font-size:clamp(26px,3.6vw,38px);font-weight:400}
+h3{font-size:19px;font-weight:400}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800;background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button.hot{background:var(--accent);color:#fff}
+input,select{min-height:44px;border-radius:12px;border:2px solid var(--soft);background:var(--card);color:var(--ink);padding:6px 10px;width:100%}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:0}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,4vw,48px);align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}#jar{max-width:260px}}
+#jar{width:100%;max-width:420px;display:block;margin:0 auto}
+.bal{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(56px,10vw,96px);line-height:1}
+.money{font-size:clamp(22px,3vw,30px);font-weight:800}
+.lvl{display:inline-flex;gap:8px;align-items:center;background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800;margin:12px 0 4px}
+.bar{height:12px;border-radius:9px;background:var(--soft);overflow:hidden;max-width:360px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:20px}
+.act{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;text-align:left;display:grid;gap:2px;box-shadow:0 5px 0 var(--accent);border:3px solid var(--ink)}
+.act b{font-size:30px;line-height:1.1}
+.act span{font-weight:800}
+.act small{color:var(--muted);font-size:14px}
+.act:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accent)}
+.shop{background:var(--teal);color:var(--teal-ink)}
+.shop .muted{color:var(--teal-ink);opacity:.8}
+.blocks{height:28px;background:linear-gradient(90deg,var(--teal) 50%,transparent 0) 0 0/56px 14px repeat-x,linear-gradient(var(--teal),var(--teal)) 0 14px/100% 14px no-repeat}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.rw{background:#fff5fa;color:#4a1f4f;border:3px solid #4a1f4f;box-shadow:0 5px 0 #4a1f4f;border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start;position:relative}
+.rw .ic{font-size:40px;line-height:1}
+.rw .cost{font-weight:800}
+.rw .row{display:flex;gap:8px;flex-wrap:wrap}
+.rw .row button{flex:1}
+.rw button{background:#4a1f4f;color:#fff5fa}.rw button.ghost{background:transparent;color:#4a1f4f}
+.rw.goal{box-shadow:0 0 0 4px var(--coin)}
+.rw .tag{position:absolute;top:12px;right:12px;background:var(--coin);color:#4a1f4f;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800}
+.rw .need{font-size:14px;color:#7a4a7f}
+.list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.list li{background:var(--card);border-radius:16px;padding:10px 10px 10px 14px;display:flex;gap:10px;align-items:center}
+.list .ic{font-size:26px}
+.list .what{flex:1 1 0}
+.list .what small{display:block;color:var(--muted);font-size:14px}
+.pts{font-weight:800;white-space:nowrap}
+.pts.plus{color:light-dark(#b0127a,#ff9fd0)}.pts.minus{color:var(--accent)}
+.pill{font-size:14px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--soft)}
+.pill.wait{background:var(--coin);color:#4a1f4f}.pill.no{background:var(--accent);color:#fff}
+.muted{color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(16px,4vw,48px)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.stats div{background:var(--card);border-radius:16px;padding:14px}
+.stats b{display:block;font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(24px,4vw,32px);line-height:1.1}
+.stats small{color:var(--muted);font-size:14px;font-weight:700}
+.when{display:flex;gap:8px}.when button{flex:1;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft);padding:4px}.when button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.x{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--soft);padding:0;width:44px}
+.empty{background:var(--card);border-radius:16px;padding:16px;color:var(--muted)}
+/* overlays */
+.ov{position:fixed;inset:0;background:#4a1f4fcc;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:24px;padding:22px;width:min(460px,100%);max-height:92vh;overflow:auto;display:grid;gap:14px}
+.box .big{font-size:54px;line-height:1;text-align:center}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;text-align:center}
+.step output{font-family:"Mochiy Pop One",sans-serif;font-size:30px}
+.step button{font-size:28px;padding:0}
+.preview{text-align:center;font-weight:800;font-size:20px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{flex:1}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keys button{font-size:26px;min-height:60px}
+.dots{display:flex;gap:12px;justify-content:center}
+.dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.err{color:var(--accent);font-weight:800;text-align:center;min-height:1.5em;margin:0}
+/* parent panel */
+#parent{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:9}
+#parent.on{display:block}
+.pp{background:var(--card);border-radius:22px;padding:18px;display:grid;gap:12px;margin-top:16px}
+.ed{display:grid;grid-template-columns:64px minmax(0,1fr) 90px 120px 44px;gap:8px;align-items:center}
+.ed input.e{text-align:center;font-size:24px;padding:0}
+.ed.r{grid-template-columns:64px minmax(0,1fr) 110px 44px}
+.ed button{padding:0;background:transparent;color:var(--accent);font-size:22px;box-shadow:inset 0 0 0 2px var(--soft)}
+@media(max-width:560px){.ed{grid-template-columns:56px minmax(0,1fr) 44px}.ed .n{grid-column:1/-1;grid-row:2}.ed .u{grid-column:1/-1;grid-row:3}.ed.r{grid-template-columns:56px minmax(0,1fr) 44px}}
+.ed.head{font-size:14px;color:var(--muted);font-weight:800}
+@media(max-width:560px){.ed.head{display:none}}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.set label{display:grid;gap:4px;font-weight:800;font-size:15px}
+.chk{display:flex!important;align-items:center;gap:10px;grid-template-columns:none}
+.chk input{width:24px;min-height:24px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:16px;display:none;gap:12px;align-items:center;z-index:20;font-weight:800;max-width:calc(100% - 32px)}
+#toast.on{display:flex}
+#toast button{background:var(--bg);color:var(--ink);min-height:36px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+.note{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <h1 id="title">Little Kitty Cafe</h1>
+  <button class="ghost" id="openParent">Settings</button>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap hero">
+  <svg id="jar" viewBox="0 0 300 340" role="img" aria-label="Kitty jar"></svg>
+  <div>
+    <div class="bal"><span id="bal">0</span> <small style="font-size:.36em">paw points</small></div>
+    <div class="money">worth <span id="dol">$0.00</span></div>
+    <div class="lvl"><span id="lvlName">Tiny kitten</span> · level <span id="lvlNum">1</span></div>
+    <div class="bar" aria-hidden="true"><i id="lvlBar" style="width:0"></i></div>
+    <p class="muted" id="lvlNext" style="margin:4px 0 0;font-size:15px"></p>
+    <h3 style="margin-top:22px" id="didQ">What did she do?</h3>
+    <div class="acts" id="acts"></div>
+  </div>
+</div></section>
+
+<div class="blocks" aria-hidden="true"></div><section class="band shop"><div class="wrap">
+  <h2>Kitty shop</h2>
+  <p class="muted" style="margin:6px 0 0">Tap Give it to spend points on a treat, or pay points out as cash. The star picks the goal the kitty jar saves for.</p>
+  <div class="grid" id="shop"></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div><h2>History</h2><ul class="list" id="hist"></ul></div>
+  <div><h2>So far</h2><div class="stats" id="week"></div></div>
+</div></section>
+</main>
+
+<!-- log dialog -->
+<div class="ov" id="logOv" role="dialog" aria-modal="true" aria-labelledby="logName"><div class="box">
+  <div class="big" id="logIc"></div>
+  <h2 id="logName" style="text-align:center"></h2>
+  <div class="step"><button id="minus" aria-label="Less">−</button><output id="qty"></output><button id="plus" aria-label="More">+</button></div>
+  <div class="preview" id="logPrev"></div>
+  <div class="when" id="when"><button data-d="0" aria-pressed="true">Today</button><button data-d="1" aria-pressed="false">Yesterday</button><button data-d="2" aria-pressed="false">2 days ago</button></div>
+  <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="logGo">Add points</button></div>
+</div></div>
+
+<!-- cash dialog -->
+<div class="ov" id="cashOv" role="dialog" aria-modal="true" aria-labelledby="cashT"><div class="box">
+  <div class="big">💵</div>
+  <h2 id="cashT" style="text-align:center">Pay out cash</h2>
+  <div class="step"><button id="cMinus" aria-label="Less">−</button><output id="cAmt"></output><button id="cPlus" aria-label="More">+</button></div>
+  <div class="preview" id="cPrev"></div>
+  <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="cashGo">Pay it out</button></div>
+</div></div>
+
+<!-- message dialog -->
+<div class="ov" id="msgOv" role="dialog" aria-modal="true" aria-labelledby="msgT"><div class="box">
+  <div class="big" id="msgIc"></div>
+  <h2 id="msgT" style="text-align:center"></h2>
+  <p id="msgB" style="text-align:center;margin:0"></p>
+  <div class="btns" id="msgBtns"></div>
+</div></div>
+
+<!-- parent panel -->
+<div id="parent" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="band"><div class="wrap">
+  <div class="top"><h1 id="pT">Settings</h1><button id="closeParent">Done</button></div>
+
+  
+  <div class="pp">
+    <h2>Activities and points</h2>
+    <p class="note" style="margin:0">Per hour lets your kid log in 15-minute steps. Example: Bike ride at 25 points per hour, so a 2-hour ride earns 50.</p>
+    <div class="ed head"><span>Icon</span><span>Activity</span><span class="n">Points</span><span class="u">Per</span><span></span></div>
+    <div id="edActs" style="display:grid;gap:10px"></div>
+    <button class="ghost" id="addAct">Add activity</button>
+  </div>
+
+  <div class="pp">
+    <h2>Rewards</h2>
+    <div class="ed r head"><span>Icon</span><span>Reward</span><span>Cost</span><span></span></div>
+    <div id="edRw" style="display:grid;gap:10px"></div>
+    <button class="ghost" id="addRw">Add reward</button>
+  </div>
+
+  <div class="pp">
+    <h2>Basics</h2>
+    <div class="set">
+      <label>Kid's name<input id="sName" maxlength="30"></label>
+      <label>Points for $1<input id="sRate" type="number" min="1" step="1" inputmode="numeric"></label>
+    </div>
+    <p class="note" style="margin:0" id="rateNote"></p>
+    <h3>Give or take points</h3>
+    <div class="set">
+      <label>Points (minus to take away)<input id="bPts" type="number" step="1" inputmode="numeric"></label>
+      <label>Why<input id="bWhy" maxlength="40" placeholder="Great report card"></label>
+    </div>
+    <button id="bGo">Add to balance</button>
+    <h3>Backup</h3>
+    <p class="note" style="margin:0" id="syncNote"></p>
+    <div class="btns"><button class="ghost" id="copyBk">Copy backup</button><button class="ghost" id="resetAll">Start over</button></div>
+    <textarea id="bkIn" rows="3" placeholder="Paste a backup here, then Restore" style="width:100%;border-radius:12px;border:2px solid var(--soft);background:var(--card);color:var(--ink);font:14px/1.4 monospace;padding:8px"></textarea>
+    <button class="ghost" id="restore">Restore backup</button>
+  </div>
+</div></div></div>
+
+<div id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+const KEY='pointquest.v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const KITTY=[
+  {id:'k1',icon:'📖',name:'Anime book or manga',cost:220},
+  {id:'k2',icon:'📚',name:'Anime book box set',cost:900},
+  {id:'k3',icon:'🧸',name:'Little kitty plushie',cost:300},
+  {id:'k4',icon:'🐈',name:'Squishy cat plushie',cost:400},
+  {id:'k5',icon:'🎀',name:'Cat ear headband',cost:160},
+  {id:'k6',icon:'🔑',name:'Anime keychain',cost:100},
+  {id:'k7',icon:'✏️',name:'Kawaii pens and notebook',cost:160},
+  {id:'k8',icon:'🎨',name:'Anime drawing kit',cost:400},
+  {id:'k9',icon:'🧋',name:'Bubble tea trip',cost:120},
+  {id:'k10',icon:'😺',name:'Kitty pajamas',cost:500},
+  {id:'k11',icon:'☕',name:'Cat café visit',cost:600}];
+const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),
+ acts:[
+  {id:'a1',icon:'🚲',name:'Bike ride',pts:25,unit:'hour'},
+  {id:'a2',icon:'📚',name:'Reading',pts:20,unit:'hour'},
+  {id:'a3',icon:'🎹',name:'Practice music',pts:30,unit:'hour'},
+  {id:'a4',icon:'🧹',name:'Tidy my room',pts:15,unit:'time'},
+  {id:'a5',icon:'🍽️',name:'Help with dishes',pts:10,unit:'time'},
+  {id:'a6',icon:'🐕',name:'Walk the dog',pts:10,unit:'time'},
+  {id:'a7',icon:'✏️',name:'Homework done',pts:10,unit:'time'}],
+ rewards:[
+  {id:'r1',icon:'🍦',name:'Ice cream trip',cost:60},
+  {id:'r5',icon:'🌸',name:'Kitty sticker pack',cost:50},
+  {id:'r2',icon:'🌙',name:'Stay up 30 min late',cost:40},
+  {id:'r3',icon:'🎬',name:'Anime movie night',cost:80},
+  {id:'r4',icon:'🐱',name:'Giant kitty plushie',cost:600},
+  ...KITTY.map(r=>({...r}))],kitty:2,
+ log:[]});
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const hotData=window.claude?.hot?.data;
+if(hotData&&hotData.v)S=hotData;
+if(!S||!S.v)S=fresh();
+function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New building set'){r.name='Giant kitty plushie';r.icon='🐱'}if(r.id==='r3'&&r.name==='Pick movie night')r.name='Anime movie night'}
+  if(d.kitty!==2&&Array.isArray(d.rewards)){for(const k of KITTY)if(!d.rewards.some(r=>r.id===k.id))d.rewards.push({...k});d.kitty=2}
+  return d}
+kittify(S);
+let db=null,docRef=null,remoteReady=false;
+
+// ---------- money / points ----------
+const ok=e=>e.status==='ok';
+const isGain=e=>e.type==='earn'||e.type==='bonus';
+function balance(){return S.log.reduce((n,e)=>ok(e)?n+(isGain(e)?e.pts:-e.pts):n,0)}
+function reserved(){return S.log.reduce((n,e)=>e.status==='pending'&&!isGain(e)?n+e.pts:n,0)}
+const avail=()=>balance()-reserved();
+function lifetime(){return S.log.reduce((n,e)=>ok(e)&&e.type==='earn'?n+e.pts:n,0)}
+const usd=p=>'$'+(p/Math.max(1,S.rate)).toFixed(2);
+const LV=['Tiny kitten','Curious kitten','Cat buddy','Brave kitty','Moon kitty','Star kitty','Kitty princess','Legendary cat queen'];
+const STEP=250;
+const fmtQty=(q,u)=>u==='hour'?(q<1?Math.round(q*60)+' min':(q%1? q.toFixed(2).replace(/0$/,'')+' hours':q+(q===1?' hour':' hours'))):(q+(q===1?' time':' times'));
+const ptsFor=(a,q)=>Math.round(a.pts*q);
+
+// ---------- save / sync ----------
+let saveT;
+function save(){
+  S.updated=Date.now();
+  if(S.log.length>400)S.log=S.log.slice(0,400);
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(docRef&&remoteReady){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),400)}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+
+// ---------- jar ----------
+function drawJar(){
+  const goal=S.rewards.find(r=>r.id===S.goal);
+  const have=Math.max(0,avail());
+  const p=goal?Math.min(1,have/Math.max(1,goal.cost)):Math.min(1,have/500);
+  const top=96,bot=322,h=(bot-top)*p,y=bot-h;
+  let coins='';
+  const n=Math.round(p*42);
+  for(let i=0;i<n;i++){
+    const row=Math.floor(i/7),col=i%7;
+    const cx=62+col*30+(row%2?14:0),cy=bot-16-row*19;
+    if(cy<y-2||cx>240)continue;
+    coins+=i%3===1
+      ?`<path transform="translate(${cx} ${cy}) scale(1.9)" d="M0 3C-6-2-5-7-2.5-7 -1-7 0-6 0-5 0-6 1-7 2.5-7 5-7 6-2 0 3Z" fill="var(--accent)" stroke="#4a1f4f" stroke-width="1"/>`
+      :`<g><ellipse cx="${cx}" cy="${cy+3}" rx="14" ry="7" fill="#d99a1a"/><ellipse cx="${cx}" cy="${cy}" rx="14" ry="7" fill="var(--coin)"/><circle cx="${cx}" cy="${cy+1}" r="2.2" fill="#d99a1a"/><circle cx="${cx-4}" cy="${cy-2.5}" r="1.3" fill="#d99a1a"/><circle cx="${cx}" cy="${cy-3.5}" r="1.3" fill="#d99a1a"/><circle cx="${cx+4}" cy="${cy-2.5}" r="1.3" fill="#d99a1a"/></g>`;
+  }
+  const body='M40 150 Q40 92 104 92 L196 92 Q260 92 260 150 L260 292 Q260 322 230 322 L70 322 Q40 322 40 292Z';
+  const spark=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="#fff"/>`;
+  const eye=x=>`<ellipse cx="${x}" cy="150" rx="15" ry="19" fill="#4a1f4f"/><ellipse cx="${x}" cy="156" rx="11" ry="10" fill="#b05ad6"/><circle cx="${x-5}" cy="142" r="6" fill="#fff"/><circle cx="${x+5}" cy="158" r="3" fill="#fff"/>`;
+  const label=goal?`${Math.min(have,goal.cost)} of ${goal.cost} to`:'Star a goal in the shop';
+  $('jar').innerHTML=`
+  <defs><clipPath id="jc"><path d="${body}"/></clipPath>
+  <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#ffe3f0" stop-opacity=".45"/></linearGradient></defs>
+  <ellipse cx="150" cy="330" rx="118" ry="9" fill="#4a1f4f33"/>
+  <path d="M252 290 Q298 280 290 230 Q286 205 268 214" fill="none" stroke="#4a1f4f" stroke-width="16" stroke-linecap="round"/>
+  <path d="M252 290 Q298 280 290 230 Q286 205 268 214" fill="none" stroke="#ffd6e8" stroke-width="8" stroke-linecap="round"/>
+  <path d="${body}" fill="url(#glass)"/>
+  <g clip-path="url(#jc)"><rect x="36" y="${y}" width="228" height="${h+10}" fill="#ffb3d6" opacity=".55"/>${coins}</g>
+  <path d="${body}" fill="none" stroke="#4a1f4f" stroke-width="5"/>
+  <path d="M52 118 L66 26 L136 96Z" fill="#ffd6e8" stroke="#4a1f4f" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M67 92 L73 48 L108 88Z" fill="var(--accent)" opacity=".7"/>
+  <path d="M248 118 L234 26 L164 96Z" fill="#ffd6e8" stroke="#4a1f4f" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M233 92 L227 48 L192 88Z" fill="var(--accent)" opacity=".7"/>
+  <path d="M58 140 Q56 200 60 280" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".8"/>
+  ${eye(108)}${eye(192)}
+  <ellipse cx="82" cy="180" rx="15" ry="7" fill="var(--accent)" opacity=".45"/><ellipse cx="218" cy="180" rx="15" ry="7" fill="var(--accent)" opacity=".45"/>
+  <path d="M144 170 L156 170 L150 176Z" fill="var(--accent)" stroke="#4a1f4f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M136 180 Q143 189 150 180 Q157 189 164 180" fill="none" stroke="#4a1f4f" stroke-width="3.5" stroke-linecap="round"/>
+  <g stroke="#4a1f4f" stroke-width="3" stroke-linecap="round"><path d="M28 165 L68 170"/><path d="M30 184 L68 178"/><path d="M272 165 L232 170"/><path d="M270 184 L232 178"/></g>
+  <rect x="84" y="212" width="132" height="62" rx="14" fill="#fff5fa" stroke="#4a1f4f" stroke-width="4"/>
+  <text x="150" y="240" text-anchor="middle" font-family="Mochiy Pop One,sans-serif" font-size="22" fill="#4a1f4f">${goal?Math.round(p*100)+'%':'♡'}</text>
+  <text x="150" y="${goal?256:258}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11.5" fill="#4a1f4f">${esc(label)}</text>
+  ${goal?`<text x="150" y="268" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11.5" fill="#4a1f4f">${esc(goal.name.slice(0,22))}</text>`:''}
+  ${spark(22,60,1.4)}${spark(280,52,1)}${spark(14,250,.8)}${spark(150,40,.9)}`;
+  $('jar').setAttribute('aria-label',goal?`Kitty jar: ${Math.min(have,goal.cost)} of ${goal.cost} points saved for ${goal.name}`:'Kitty jar');
+}
+
+// ---------- render ----------
+const ago=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.toDateString();const y=new Date(n);y.setDate(n.getDate()-1);
+  const tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  return same?'Today '+tm:(d.toDateString()===y.toDateString()?'Yesterday '+tm:d.toLocaleDateString([], {month:'short',day:'numeric'}))};
+function line(e,controls){
+  const plus=isGain(e)&&e.pts>=0;
+  const desc=e.type==='earn'?fmtQty(e.qty,e.unit):e.type==='bonus'?'Bonus':e.type==='cash'?'Paid out':'Treat';
+  const pill=e.status==='pending'?'<span class="pill wait">Not counted yet</span>':e.status==='no'?'<span class="pill no">Not counted</span>':'';
+  return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?'+':'−'}${Math.abs(e.pts)}</span>${controls||''}</li>`;
+}
+function render(){
+  const name=S.kid.trim();
+  $('title').textContent=name?name+"'s Little Kitty Cafe":'Little Kitty Cafe';
+  document.title=name?name+"'s Little Kitty Cafe":'Little Kitty Cafe';
+  const b=balance(),a=avail();
+  $('bal').textContent=a;
+  $('dol').textContent=usd(a);
+  const life=lifetime(),lv=Math.floor(life/STEP);
+  $('lvlName').textContent=LV[Math.min(lv,LV.length-1)];
+  $('lvlNum').textContent=lv+1;
+  $('lvlBar').style.width=((life%STEP)/STEP*100)+'%';
+  $('lvlNext').textContent=`${STEP-life%STEP} more points to level ${lv+2}`;
+  $('acts').innerHTML=S.acts.map(x=>`<button class="act" data-act="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${x.pts} points ${x.unit==='hour'?'an hour':'each time'}</small></button>`).join('')||'<p class="empty">Add activities in Settings.</p>';
+  const rate=Math.max(1,S.rate);
+  $('shop').innerHTML=S.rewards.slice().sort((x,y)=>x.cost-y.cost).map(r=>{
+    const g=r.id===S.goal,can=a>=r.cost;
+    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My goal</span>':''}<span class="ic">${esc(r.icon)}</span><h3>${esc(r.name)}</h3><span class="cost">${r.cost} points</span>
+    <span class="need">${can?'Ready to give!':`${r.cost-a} more points to go`}</span>
+    <div class="row"><button data-buy="${esc(r.id)}" ${can?'':'disabled style="opacity:.45"'}>Give it</button><button class="ghost" data-goal="${esc(r.id)}" aria-label="Make ${esc(r.name)} the goal">${g?'★':'☆'}</button></div></div>`}).join('')+
+    `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} points = $1</span><span class="need">${a>=rate?`Up to $${Math.floor(a/rate)} can be paid out`:`${rate-a} more points for $1`}</span><div class="row"><button data-cash ${a>=rate?'':'disabled style="opacity:.45"'}>Pay out cash</button></div></div>`;
+  $('didQ').textContent=name?`What did ${name} do?`:'What did she do?';
+  $('hist').innerHTML=S.log.slice(0,40).map(e=>line(e,(e.status==='pending'?`<button class="ghost" data-ok="${esc(e.id)}">Count it</button>`:'')+`<button class="x" data-rm="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">✕</button>`)).join('')||'<li class="empty">Tap an activity above when she does something great. It shows up here.</li>';
+  const wk=new Date();wk.setHours(0,0,0,0);wk.setDate(wk.getDate()-((wk.getDay()+6)%7));
+  const sum=f=>S.log.reduce((n,e)=>ok(e)&&f(e)?n+e.pts:n,0);
+  const week=sum(e=>isGain(e)&&e.t>=wk.getTime()),treats=sum(e=>e.type==='spend'),paid=sum(e=>e.type==='cash');
+  $('week').innerHTML=[[week+' pts','Earned since Monday, '+usd(week)],[life+' pts','Earned all time'],[treats+' pts','Spent on treats'],[usd(paid),'Paid out in cash']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
+  drawJar();
+  if($('parent').classList.contains('on'))renderParent();
+}
+
+// ---------- overlays ----------
+const open=id=>{$(id).classList.add('on');setTimeout(()=>$(id).querySelector('button:not([disabled])')?.focus(),20)};
+const close=id=>$(id).classList.remove('on');
+document.querySelectorAll('.ov').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))close(o.id)});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.ov.on')].pop();if(o)close(o.id);else if($('parent').classList.contains('on'))closeParent()}});
+function message(icon,title,body,buttons){
+  $('msgIc').textContent=icon;$('msgT').textContent=title;$('msgB').textContent=body;
+  $('msgBtns').innerHTML='';
+  (buttons||[{t:'Yay! Nya~',hot:1}]).forEach(b=>{const el=document.createElement('button');el.textContent=b.t;if(b.hot)el.className='hot';else el.className='ghost';el.onclick=()=>{close('msgOv');b.fn&&b.fn()};$('msgBtns').append(el)});
+  open('msgOv');
+}
+
+// ---------- toast + undo ----------
+let undoSnap=null,tT;
+function toast(msg,canUndo){
+  $('tMsg').textContent=msg;$('tUndo').style.display=canUndo?'':'none';
+  $('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),5000);
+}
+const remember=()=>{undoSnap=JSON.stringify(S.log)};
+$('tUndo').onclick=()=>{if(undoSnap){S.log=JSON.parse(undoSnap);undoSnap=null;save();toast('Undone')}};
+
+// ---------- logging ----------
+let cur=null,q=1,day=0;
+const setDay=()=>$('when').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===day)));
+$('when').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){day=+b.dataset.d;setDay()}});
+function showQty(){
+  $('qty').textContent=fmtQty(q,cur.unit);
+  $('logPrev').textContent=`= ${ptsFor(cur,q)} points (${usd(ptsFor(cur,q))})`;
+}
+$('acts').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  cur=S.acts.find(x=>x.id===b.dataset.act);if(!cur)return;
+  q=1;day=0;setDay();$('logIc').textContent=cur.icon;$('logName').textContent=cur.name;showQty();open('logOv');
+});
+$('minus').onclick=()=>{const s=cur.unit==='hour'?.25:1;q=Math.max(s,+(q-s).toFixed(2));showQty()};
+$('plus').onclick=()=>{const s=cur.unit==='hour'?.25:1;q=Math.min(cur.unit==='hour'?12:20,+(q+s).toFixed(2));showQty()};
+$('logGo').onclick=()=>{
+  const p=ptsFor(cur,q);remember();
+  const when=new Date();when.setDate(when.getDate()-day);
+  S.log.unshift({id:uid(),t:when.getTime(),type:'earn',name:cur.name,icon:cur.icon,qty:q,unit:cur.unit,pts:p,status:'ok'});
+  S.log.sort((x,y)=>y.t-x.t);
+  close('logOv');save();boom();
+  message('😻',`+${p} paw points!`,`${cur.name}, ${fmtQty(q,cur.unit)}. Purr-fect job${S.kid.trim()?', '+S.kid.trim():''}!`);toast(`+${p} points`,true);
+};
+
+// ---------- shop ----------
+let cash=1;
+const showCash=()=>{$('cAmt').textContent='$'+cash;$('cPrev').textContent=`costs ${cash*Math.max(1,S.rate)} points`};
+$('shop').addEventListener('click',e=>{
+  const g=e.target.closest('[data-goal]');
+  if(g){S.goal=S.goal===g.dataset.goal?'':g.dataset.goal;save();return}
+  const by=e.target.closest('[data-buy]');
+  if(by){const r=S.rewards.find(x=>x.id===by.dataset.buy);if(!r||avail()<r.cost)return;
+    message(r.icon,`Give ${r.name}?`,`This uses ${r.cost} of ${avail()} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
+      remember();S.log.unshift({id:uid(),t:Date.now(),type:'spend',name:r.name,icon:r.icon,pts:r.cost,status:'ok'});
+      if(S.goal===r.id)S.goal='';save();boom();toast(`Treat time: ${r.name}`,true)}}]);return}
+  if(e.target.closest('[data-cash]')){cash=1;showCash();open('cashOv')}
+});
+$('cMinus').onclick=()=>{cash=Math.max(1,cash-1);showCash()};
+$('cPlus').onclick=()=>{cash=Math.min(Math.floor(avail()/Math.max(1,S.rate)),cash+1)||1;showCash()};
+$('cashGo').onclick=()=>{
+  const p=cash*Math.max(1,S.rate);if(avail()<p)return;
+  remember();S.log.unshift({id:uid(),t:Date.now(),type:'cash',name:`$${cash} cash`,icon:'💵',pts:p,status:'ok'});
+  close('cashOv');save();toast(`Paid out $${cash}`,true);
+};
+$('hist').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]'),okb=e.target.closest('[data-ok]');
+  if(rm){const it=S.log.find(x=>x.id===rm.dataset.rm);remember();S.log=S.log.filter(x=>x!==it);save();toast(`Removed ${it?it.name:''}`,true)}
+  if(okb){const it=S.log.find(x=>x.id===okb.dataset.ok);if(!it)return;if(!isGain(it)&&balance()<it.pts){toast('Not enough points for that');return}remember();it.status='ok';save();toast(`Counted ${it.name}`,true)}
+});
+
+// ---------- parent ----------
+$('openParent').onclick=()=>{renderParent(true);$('parent').classList.add('on');$('closeParent').focus()};
+function closeParent(){$('parent').classList.remove('on');render()}
+$('closeParent').onclick=closeParent;
+function renderParent(full){
+  if(!full)return;
+  $('edActs').innerHTML=S.acts.map(a=>`<div class="ed" data-id="${esc(a.id)}"><input class="e" data-f="icon" value="${esc(a.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(a.name)}" aria-label="Activity name" maxlength="30"><input class="n" data-f="pts" type="number" min="0" step="1" value="${a.pts}" aria-label="Points"><select class="u" data-f="unit" aria-label="Per"><option value="hour"${a.unit==='hour'?' selected':''}>per hour</option><option value="time"${a.unit==='time'?' selected':''}>each time</option></select><button data-del aria-label="Delete ${esc(a.name)}">✕</button></div>`).join('');
+  $('edRw').innerHTML=S.rewards.map(r=>`<div class="ed r" data-id="${esc(r.id)}"><input class="e" data-f="icon" value="${esc(r.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(r.name)}" aria-label="Reward name" maxlength="30"><input class="n" data-f="cost" type="number" min="1" step="1" value="${r.cost}" aria-label="Cost in points"><button data-del aria-label="Delete ${esc(r.name)}">✕</button></div>`).join('');
+  $('sName').value=S.kid;$('sRate').value=S.rate;
+  rateNote();
+  $('syncNote').textContent=remoteReady?'Saved online for this page, so it shows the same on every device you open it on. Copy a backup now and then too.':'Saved in this browser only. Copy a backup now and then, or to move to another device.';
+}
+function rateNote(){const b=S.acts.find(a=>a.unit==='hour')||S.acts[0];
+  $('rateNote').textContent=b?`${b.name}: 2 ${b.unit==='hour'?'hours':'times'} = ${ptsFor(b,2)} points = ${usd(ptsFor(b,2))}.`:''}
+function bindEditor(box,list,blank){
+  box.addEventListener('input',e=>{
+    const row=e.target.closest('[data-id]');const it=list().find(x=>x.id===row?.dataset.id);if(!it)return;
+    const f=e.target.dataset.f;let v=e.target.value;
+    if(f==='pts'||f==='cost')v=Math.max(0,Math.round(+v||0));
+    it[f]=v;save();rateNote();
+  });
+  box.addEventListener('click',e=>{
+    if(!e.target.closest('[data-del]'))return;
+    const id=e.target.closest('[data-id]').dataset.id;const arr=list();const i=arr.findIndex(x=>x.id===id);
+    const gone=arr.splice(i,1)[0];save();renderParent(true);
+    undoSnap=null;toast(`Removed ${gone.name}`,false);
+  });
+}
+bindEditor($('edActs'),()=>S.acts);
+bindEditor($('edRw'),()=>S.rewards);
+$('addAct').onclick=()=>{S.acts.push({id:uid(),icon:'⭐',name:'New activity',pts:10,unit:'time'});save();renderParent(true);$('edActs').lastElementChild.querySelector('[data-f=name]').select()};
+$('addRw').onclick=()=>{S.rewards.push({id:uid(),icon:'🎁',name:'New reward',cost:100});save();renderParent(true);$('edRw').lastElementChild.querySelector('[data-f=name]').select()};
+$('sName').oninput=e=>{S.kid=e.target.value;save()};
+$('sRate').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1){S.rate=v;save();rateNote()}};
+$('bGo').onclick=()=>{
+  const p=Math.round(+$('bPts').value);if(!p)return;
+  remember();S.log.unshift({id:uid(),t:Date.now(),type:'bonus',name:$('bWhy').value.trim()||(p>0?'Bonus points':'Points taken away'),icon:p>0?'🌟':'⚠️',pts:p,status:'ok'});
+  $('bPts').value='';$('bWhy').value='';save();renderParent(true);toast(`${p>0?'+':''}${p} points`,true);
+};
+$('copyBk').onclick=async()=>{
+  const txt=JSON.stringify(S);
+  try{await navigator.clipboard.writeText(txt);toast('Backup copied. Paste it somewhere safe.')}
+  catch(e){$('bkIn').value=txt;$('bkIn').select();toast('Select all in the box and copy it')}
+};
+$('restore').onclick=()=>{
+  try{const d=JSON.parse($('bkIn').value);if(!d.v||!Array.isArray(d.log))throw 0;
+    message('📦','Restore this backup?','It replaces everything here now.',[{t:'Cancel'},{t:'Restore',hot:1,fn:()=>{S=d;save();renderParent(true);$('bkIn').value='';toast('Backup restored')}}]);
+  }catch(e){toast('That doesn\'t look like a backup')}
+};
+$('resetAll').onclick=()=>message('🧨','Start over?','Points, history, activities and rewards all go back to the start. Copy a backup first if you might want them.',[{t:'Keep everything',hot:1},{t:'Start over',fn:()=>{const k=S.kid;S=fresh();S.kid=k;save();renderParent(true);toast('Fresh start')}}]);
+
+// ---------- confetti ----------
+const fx=$('fx'),cx=fx.getContext('2d');let parts=[],raf=0;const HEART=new Path2D('M0 3C-6-2-5-7-2.5-7 -1-7 0-6 0-5 0-6 1-7 2.5-7 5-7 6-2 0 3Z');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function boom(){
+  if(still.matches)return;
+  fx.width=innerWidth;fx.height=innerHeight;
+  const cols=['#ff4fa3','#ffc94d','#b98bff','#ffffff','#7ee0d0','#ff9fd0'];
+  for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight/2.4,vx:(Math.random()-.5)*16,vy:Math.random()*-15-4,s:Math.random()*8+5,r:Math.random()*6,c:cols[i%cols.length],l:120,k:i%3!==0});
+  if(!raf)tick();
+}
+function tick(){
+  cx.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.l-->0);
+  for(const p of parts){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;const z=p.s/10;cx.scale(z,z);if(p.k)cx.fill(HEART);else cx.fillRect(-5,-2.5,10,5);cx.restore()}
+  raf=parts.length?requestAnimationFrame(tick):0;
+  if(!raf)cx.clearRect(0,0,fx.width,fx.height);
+}
+
+// ---------- online storage (claude artifact db), when available ----------
+render();
+(async()=>{
+  try{
+    db=await window.claude?.use?.('db');if(!db)return;
+    docRef=db.doc('quest/state');
+    docRef.onSnapshot(snap=>{
+      if(snap.metadata?.fromCache&&!snap.exists)return;
+      if(snap.exists){
+        const d=snap.data();
+        if(!remoteReady||(d.updated||0)>(S.updated||0)){S=kittify(JSON.parse(JSON.stringify(d)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+        remoteReady=true;render();
+      }else if(!snap.metadata?.fromCache){
+        remoteReady=true;docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{});render();
+      }
+    },()=>{});
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
