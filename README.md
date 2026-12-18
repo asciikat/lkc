@@ -15,6 +15,26 @@ starred as the goal.
   points earned this week and all time, spent on treats and paid out in cash.
 - **Settings** has her name, the rate, activities, rewards, bonus or take-away points, and
   backup copy and restore.
-- Data stays in the browser it's used in (copy a backup to move it).
+- Without sharing, data stays in the browser it's used in (copy a backup to move it).
+
+## Sharing with another grown-up
+
+Settings → **Share with family** keeps one cafe in sync between phones, through the same Firebase
+project as Mission Possible Pro (`firebase-config.js`). Both of you sign in with Google.
+
+1. **Once, in the Firebase console** (<https://console.firebase.google.com>, project `todo-d2b10`):
+   Firestore Database → **Rules** → replace everything with the contents of `firestore.rules`
+   → **Publish**. That file keeps the rules Mission Possible Pro, The Hood and Ezycal already use and
+   adds the `cafes` rule.
+2. On your phone: Settings → **Sign in with Google** → **Start our cafe from this device**. Your
+   points and history become the shared cafe.
+3. Add the other grown-up's Google email, tap **Copy invite link** and send it to them.
+4. They open the link, tap Settings → **Sign in with Google** with that email. Their phone switches
+   to the shared cafe (anything they had tried on their own is kept aside, not mixed in).
+
+From then on every change shows on both phones within a second or two. If you both log something at
+the same moment, both entries are kept; a removed entry is removed for both; settings follow
+whoever changed them last. Only the emails on the list can open the cafe, and either of you can add
+or remove people there.
 
 Open `index.html` in a browser, or serve the folder with GitHub Pages. No build step and no server: everything is in that one file.
