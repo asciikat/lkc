@@ -83,7 +83,7 @@ check('her 50 for reading went in as well',await bal(A2)==='800'&&await bal(Kd)=
 
 // ---- two grown-up phones, one away
 docs.cafes[id].members.push('mum@gmail.com');
-const B=await dev('mum@gmail.com',U+'#cafe-'+id,{width:390,height:844});await B.click('#openParent');await B.click('#famSign');await W(900);await B.click('#closeParent');
+const B=await dev('mum@gmail.com',U+'#cafe-'+id,{width:390,height:844});await B.click('#openParent');await B.click('#famSign');await W(900);await dismiss(B);await B.click('#closeParent');
 await up(B);check('the other phone sees the same looks',await kp(B)===await kp(A2)&&await on(B)===await on(A2),await on(B));
 const ctx=B.context();await B.close();
 await wear(A2,'eyes',1);await W(1500);

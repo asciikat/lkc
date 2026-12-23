@@ -23,7 +23,7 @@ she's saving for, and a kitty bar walks toward it with a big party at ¼, ½, ¾
   and 500 points). In between pays the step below (1.5 hours is $1), under an hour pays a share
   (30 minutes is 50c), and past 3 hours stays $5. Two 1-hour rides are $2.
 - The shop starts small. First comes a **$10 Roblox card** for 1,000 points, one full week at the weekly
-  max. Then five treats from a couple of days' points to three full weeks: Stay up
+  max, and what she's saving for from the start. Then five treats from a couple of days' points to three full weeks: Stay up
   30 min late (200), Ice cream trip (300), Anime keychain (500), Anime book or manga (1,100) and Giant
   kitty plushie (3,000). Add, rename, reprice or delete any of them.
 - **Pictures for treats**: on a computer, drag a picture onto the Kitty shop to make a new treat

@@ -28,7 +28,7 @@ for(let i=0;i<2;i++)await A.click('#plus');
 check('2 hours = 300 points',/= 300 points \(\$3\)/.test(await A.textContent('#logPrev')),await A.textContent('#logPrev'));
 await A.click('#logGo');await W(300);await dismiss(A);
 check('balance after the 2-hour ride',await bal(A)==='300',await bal(A));
-check('kitty bar shows the prize',(await A.isVisible('#aim'))&&(await A.textContent('#aimName'))==='Giant kitty plushie',await A.textContent('#aimN'));
+check('kitty bar shows the prize',(await A.isVisible('#aim'))&&(await A.textContent('#aimName'))==='$10 Roblox card',await A.textContent('#aimN'));
 await W(1800);
 
 // ---- her page

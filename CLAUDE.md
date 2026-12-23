@@ -40,7 +40,7 @@ The decisions so far, what could come next and the list of 100 upgrade ideas are
 
 State `S` (localStorage key `pointquest.v1`, kept for older saves):
 `{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, selfCap, note,
-kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV, bigV, bigAt, closet}`.
+kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV, goalV, bigV, bigAt, closet}`.
 
 - `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?, xp?, big?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
@@ -85,7 +85,7 @@ kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV, bigV, bigAt, closet}`.
   `gone`; settings come from whichever has the newer `cfgAt`. Sync writes go through a Firestore
   transaction, so two phones logging at once both keep their entries.
 - `kittify(d)` runs on every load and merge and holds one-off migrations (flags `kitty`,
-  `actsV`, `tiersV`, `simpleV`, `shopV`, `cardV`, `bigV`). Add new migrations there behind a new flag, and give anything new a
+  `actsV`, `tiersV`, `simpleV`, `shopV`, `cardV`, `goalV`, `bigV`). Add new migrations there behind a new flag, and give anything new a
   fixed id, so that two phones migrating produce the same result. Don't raise an old flag's number: a
   phone still on the old page would undo it. Move `cfgAt` by 1 rather than to now, so a phone that
   updates late can't undo newer settings from the other one.
@@ -94,6 +94,8 @@ kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV, bigV, bigAt, closet}`.
   starters nobody touched (same name, icon and price as in `STARTERS`, no picture, not the goal).
 - `cardV` 1 (December 2026): the owner wanted a $10 Roblox card as the first reward (`CARD`, id `rb10`).
   It costs $10 of points (1,000 at 100 a dollar), one full week at the weekly max. Name only, no logo.
+- `goalV` 1 (December 2026): the first thing she saves for is the Roblox card (`goal: 'rb10'`), not the giant
+  plushie. A saved cafe moves over only if its goal was still the starter plushie; she can pick the plushie again.
 - `bigV` 1 (December 2026): bigger numbers, more fun for a kid who plays games. Everything in points grew 5x
   together (20 for $1 became 100), so nothing changed in dollars or levels. `FIRST` and `KITTY` keep their old
   costs because `shopV` compares with them; `starter(id)` gives one at today's. Log entries carry `big: true`
