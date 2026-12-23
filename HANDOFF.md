@@ -17,7 +17,6 @@ Next I want to: (write what you want here)
 
 Good things to put on the last line:
 
-- "Merge the kitty cafe pull request" (if it isn't merged yet)
 - "Build the capsule machine" or any number from the list of 100 below
 - "Draw numbers 3, 22 and 72 first so I can see them"
 - "Change the price of Loaf mode to 300"
@@ -48,7 +47,8 @@ Everything she earned before upgrades existed counts too.
 - **$10 a week at most.** After that she still earns XP and kitty points, so there's always a reason to keep going.
 - **$1 an hour.** Bike ride pays more for longer in one go: $1, $3, $5 for 1, 2, 3 hours.
 - **Bigger numbers** (100 = $1, not 20), because that's more fun for a kid who plays games.
-- **First reward: a $10 Roblox card** for 1,000 points, one full week.
+- **First reward: a $10 Roblox card** for 1,000 points, one full week. It's what she saves for from the start,
+  not the giant plushie (that stays in the shop).
 - **Logging takes two taps**, so the activity buttons always come before the points and the shop.
 - **The kitty cafe is the top of the app.** The owner picked the cherry blossom garden drawing for it: the kitty on
   its picnic blanket, Mt Fuji, the red bridge, and a little cat-eared cafe.
@@ -62,7 +62,7 @@ Everything she earned before upgrades existed counts too.
 **Live since pull request 8:** the three activities, the $10 weekly max, two-tap logging, bigger numbers, the Roblox
 card, her own page with a wish list and notes, sharing between two grown-ups, pictures on treats, milestone parties.
 
-**The kitty cafe pull request (check whether it's merged):**
+**The kitty cafe, live since pull request 9:**
 
 - The garden scene on top of both pages, with her kitty points and an **Upgrades** button.
 - The first four upgrades:

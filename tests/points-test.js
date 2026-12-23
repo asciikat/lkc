@@ -27,6 +27,7 @@ await Promise.all([
 (async()=>{const p=await open();
   check('new cafe: three activities',await names(p)==='Bike ride,Drawing,Reading');
   check('Roblox card is first and costs a full week',/^\$10 Roblox card1,000 points/.test((await p.textContent('#shop .rw h3'))+(await p.textContent('#shop .rw .cost'))));
+  check('new cafe: saving for the Roblox card',(await p.textContent('#aimName'))==='$10 Roblox card'&&(await p.textContent('#aimN'))==='0 / 1,000',await p.textContent('#aimN'));
   await log(p,'b7',.5);check('30 minutes of reading = 50',await bal(p)==='50',await bal(p));
   await log(p,'b6',1);check('an hour of drawing = 100',await bal(p)==='150',await bal(p));
   await log(p,'b1',3);check('3-hour ride = 500',await bal(p)==='650',await bal(p));
@@ -64,6 +65,9 @@ await Promise.all([
     const mine=kittify(C(old)),again=kittify(C(mine));
     out.once=[sum(mine),mine.rate,mine.log.find(e=>e.id==='b').xp,JSON.stringify(again)===JSON.stringify(mine)].join();
     const two=kittify(C(old));two.bigAt=mine.bigAt;out.same=JSON.stringify(two)===JSON.stringify(mine);
+    // saving for: the starter plushie gives way to the Roblox card once; another prize, none, or a changed r4 stays
+    const g=o=>kittify({...C(old),...o}).goal,back=C(mine);back.goal='r4';
+    out.goal=[mine.goal,kittify(back).goal,g({goal:'r1'}),g({goal:''})||'none',g({rewards:[{id:'r4',icon:'🚲',name:'New bike',cost:600}]})].join();
     // it logged and counted something before it got the new prices
     const a=C(old);a.log.push(earn('n1',60,{name:'Bike ride',qty:2}),{id:'n2',t:Date.now(),type:'spend',name:'Ice cream trip',icon:'🍦',pts:60,status:'ok'},{id:'n3',t:Date.now(),type:'cash',name:'$1 cash',icon:'💵',pts:20,status:'ok'});
     Object.assign(a.log.find(e=>e.id==='p'),{status:'ok',m:Date.now()});const A=kittify(merge(mine,a));out.before=[usdOf(A),usdOf(a)].join();
@@ -73,6 +77,7 @@ await Promise.all([
     const c=C(old);c.cfgAt=Date.now()+5;c.rewards[0].cost=80;c.log.push(earn('n6',20));const D=kittify(merge(mine,c));out.cfg=[D.rate,D.rewards.find(x=>x.id==='r1').cost,D.selfCap,usdOf(D),usdOf(c)].join();
     return out});
   check('bigger numbers: once, the same on two phones',r.once==='175,100,100,true'&&r.same,r.once);
+  check('saving for: the plushie becomes the Roblox card, once',r.goal==='rb10,r4,r1,none,r4',r.goal);
   check('the old page logged at the old prices',r.before==='1.75,1.75',r.before);
   check('the old page logged at the new prices',r.after==='-25,-25',r.after);
   check('the old page changed a setting',r.cfg==='100,400,50,2.75,2.75',r.cfg);
@@ -92,7 +97,7 @@ await Promise.all([
   check('smaller shop: only untouched starters go',shop==='k1,k3,k5,k8,k9,mine,rb10',shop);
   check('older save: Roblox card first, at its own rate',(await p.textContent('#shop .rw h3'))==='$10 Roblox card'&&(await p.textContent('#shop .rw .cost'))==='500 points'&&(await S(p)).goal==='k8',await p.textContent('#shop .rw .cost'));
   await log(p,'b7',1);const s=await S(p);
-  check('older save: cfgAt moves by 1 for each change',s.cfgAt===day(-1)+4&&s.shopV===1&&s.cardV===1&&s.simpleV===1&&s.bigV===1&&s.selfCap===75,s.cfgAt-day(-1));
+  check('older save: cfgAt moves by 1 for each change',s.cfgAt===day(-1)+5&&s.shopV===1&&s.cardV===1&&s.goalV===1&&s.simpleV===1&&s.bigV===1&&s.selfCap===75,s.cfgAt-day(-1));
   check('older save: prices and the rate grow together',s.rate===50&&s.rewards.find(r=>r.id==='mine').cost===1500&&s.rewards.find(r=>r.id==='k9').cost===450&&s.acts.find(a=>a.id==='b1').tiers.map(t=>t.pts).join()==='50,150,250',s.rate);
   await p.reload();check('older save: grows only once',await bal(p)==='2,750'&&(await S(p)).rate===50,await bal(p));
   // the other length, for anything between

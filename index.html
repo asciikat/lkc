@@ -475,9 +475,9 @@ const FIRST=[
   {id:'r3',icon:'🎬',name:'Anime movie night',cost:80},
   {id:'r4',icon:'🐱',name:'Giant kitty plushie',cost:600}];
 const STARTERS=[...FIRST,...KITTY],SMALL=['r2','r1','k6','k1','r4'];
-const fresh=()=>({v:1,kid:'',rate:100,goal:'r4',updated:Date.now(),selfCap:50,weekCap:10,bigV:1,bigAt:Date.now(),
+const fresh=()=>({v:1,kid:'',rate:100,goal:'rb10',updated:Date.now(),selfCap:50,weekCap:10,bigV:1,bigAt:Date.now(),
  acts:actsAt(100),actsV:2,tiersV:1,simpleV:1,
- rewards:[CARD(100),...SMALL.map(starter)],kitty:2,shopV:1,cardV:1,
+ rewards:[CARD(100),...SMALL.map(starter)],kitty:2,shopV:1,cardV:1,goalV:1,
  closet:{},log:[]});
 
 let S;
@@ -500,6 +500,9 @@ function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New 
       return !o||SMALL.includes(r.id)||r.id===d.goal||r.img||r.name!==o.name||r.icon!==o.icon||+r.cost!==o.cost});d.shopV=1;d.cfgAt=(d.cfgAt||0)+1}
   // cardV 1: the $10 Roblox card, first in the shop, at this cafe's rate
   if(d.cardV!==1&&Array.isArray(d.rewards)){if(!d.rewards.some(r=>r.id==='rb10'))d.rewards.unshift(CARD(Math.max(1,Math.round(+d.rate)||20)));d.cardV=1;d.cfgAt=(d.cfgAt||0)+1}
+  // goalV 1: the Roblox card is the first thing she saves for. It takes over only from the plushie every cafe used
+  // to start with; any other prize, or none, stays. She can still pick the plushie after this.
+  if(d.goalV!==1&&Array.isArray(d.rewards)){if(d.goal==='r4'&&d.rewards.some(r=>r.id==='rb10')&&d.rewards.some(r=>r.id==='r4'&&r.name==='Giant kitty plushie'))d.goal='rb10';d.goalV=1;d.cfgAt=(d.cfgAt||0)+1}
   // bigV 1: bigger numbers. Everything counted in points grows 5x together (20 points for $1 became 100), so
   // nothing changes in dollars, prizes or levels.
   if(d.bigV!==1&&Array.isArray(d.acts)&&Array.isArray(d.rewards)){const x=n=>Math.round((+n||0)*BIG);
