@@ -45,9 +45,10 @@ header.band{padding-bottom:0}
 .bar{height:12px;border-radius:9px;background:var(--soft);overflow:hidden;max-width:360px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
 .bar.coin i{background:var(--coin)}
-.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:20px}
-.act{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;text-align:left;display:grid;gap:2px;box-shadow:0 5px 0 var(--accent);border:3px solid var(--ink)}
-.act b{font-size:30px;line-height:1.1}
+.do{max-width:760px;margin-bottom:clamp(20px,3vw,36px)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-top:14px}
+.act{background:var(--card);color:var(--ink);border-radius:18px;padding:14px 6px;text-align:center;display:grid;gap:4px;align-content:center;box-shadow:0 5px 0 var(--accent);border:3px solid var(--ink)}
+.act b{font-size:44px;line-height:1.1}
 .act span{font-weight:800}
 .act small{color:var(--muted);font-size:14px}
 .act:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accent)}
@@ -105,6 +106,15 @@ body:not(.kid) .ko{display:none!important}
 .step{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;text-align:center}
 .step output{font-family:"Mochiy Pop One",sans-serif;font-size:30px}
 .step button{font-size:28px;padding:0}
+.more{display:grid;gap:14px}
+/* The one-tap times log at once, so they take no taps for a moment after opening (a double tap on the activity) */
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;animation:arm .35s step-end}
+.times button{display:grid;gap:2px;align-content:center;min-height:84px;padding:10px 6px;border-radius:18px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--accent)}
+.times button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accent)}
+.times button:last-child:nth-child(odd){grid-column:1/-1}
+.times b{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:21px}
+.times small{font-size:14px;font-weight:800;line-height:1.25}
+@keyframes arm{from{pointer-events:none}}
 .preview{text-align:center;font-weight:800;font-size:20px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{flex:1}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -204,11 +214,17 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </div></header>
 
 <main>
-<section class="band"><div class="wrap hero">
-  <svg id="jar" viewBox="0 0 300 340" role="img" aria-label="Kitty jar"></svg>
-  <div>
+<section class="band"><div class="wrap">
+  <div class="do">
     <p class="ko" id="kidHello" style="margin:0 0 14px;font-weight:800;font-size:19px"></p>
     <div class="notec ko" id="noteCard" hidden><span class="stk" id="noteStk"></span><div><b>A note for you<span class="newtag" id="noteNew" hidden>New!</span></b><p id="noteTxt"></p><small id="noteWhen"></small></div></div>
+    <h2 id="didQ" class="po">What did she do?</h2>
+    <div class="acts po" id="acts"></div>
+    <div class="ko" id="kSelf" hidden><h2>What did you do today?</h2><div class="acts" id="kacts"></div><p class="muted" id="kSelfNote" style="margin:12px 0 0;font-size:15px"></p></div>
+  </div>
+  <div class="hero">
+  <svg id="jar" viewBox="0 0 300 340" role="img" aria-label="Kitty jar"></svg>
+  <div>
     <div class="bal"><span id="bal">0</span> <small style="font-size:.36em">paw points</small></div>
     <div class="money">worth <span id="dol">$0.00</span></div>
     <div class="lvl"><span id="lvlName">Tiny kitten</span> · level <span id="lvlNum">1</span></div>
@@ -223,9 +239,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
       <p class="muted" id="aimMsg" style="margin:6px 0 0;font-weight:800"></p>
       <button class="ghost" id="aimPick" hidden>Choose a prize</button>
     </div>
-    <h3 style="margin-top:22px" id="didQ" class="po">What did she do?</h3>
-    <div class="acts po" id="acts"></div>
-    <div class="ko" id="kSelf" hidden><h3 style="margin-top:22px">What did you do today?</h3><p class="muted" id="kSelfNote" style="margin:4px 0 0;font-size:15px"></p><div class="acts" id="kacts"></div></div>
+  </div>
   </div>
 </div></section>
 
@@ -260,11 +274,14 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <div class="ov" id="logOv" role="dialog" aria-modal="true" aria-labelledby="logName"><div class="box">
   <div class="big" id="logIc"></div>
   <h2 id="logName" style="text-align:center"></h2>
-  <div class="step"><button id="minus" aria-label="Less">−</button><output id="qty"></output><button id="plus" aria-label="More">+</button></div>
-  <div class="preview" id="logPrev"></div>
-  <p class="hint" id="logHint" hidden></p>
   <div class="when" id="when"><button data-d="0" aria-pressed="true">Today</button><button data-d="1" aria-pressed="false">Yesterday</button><button data-d="2" aria-pressed="false">2 days ago</button></div>
-  <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="logGo">Add points</button></div>
+  <div class="times" id="times"></div>
+  <div class="more" id="logMore" hidden>
+    <div class="step"><button id="minus" aria-label="Less">−</button><output id="qty"></output><button id="plus" aria-label="More">+</button></div>
+    <div class="preview" id="logPrev"></div>
+  </div>
+  <p class="hint" id="logHint" hidden></p>
+  <div class="btns"><button class="ghost" data-close>Cancel</button><button class="ghost" id="logOther">Other</button><button class="hot" id="logGo" hidden>Add points</button></div>
 </div></div>
 
 <!-- cash dialog -->
@@ -412,15 +429,18 @@ const ACTS=[
   {id:'b7',icon:'📖',name:'Reading',pts:20,unit:'hour'}];
 // The starter activities priced for a cafe's own rate: $1 an hour, and $1, $3, $5 for 1, 2, 3 hours on the bike
 const actsAt=rate=>ACTS.map(x=>({...x,pts:Math.round(x.pts*rate/20),...(x.tiers?{tiers:x.tiers.map(t=>({h:t.h,pts:Math.round(t.pts*rate/20)}))}:{})}));
-const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),selfCap:10,weekCap:10,
- acts:actsAt(20),actsV:2,tiersV:1,simpleV:1,
- rewards:[
+// The first 5 treats the shop starts with, from a day's worth to three full weeks (SMALL); the rest are only
+// still here so shopV can tell a starter nobody changed from one that somebody did
+const FIRST=[
   {id:'r1',icon:'🍦',name:'Ice cream trip',cost:60},
   {id:'r5',icon:'🌸',name:'Kitty sticker pack',cost:50},
   {id:'r2',icon:'🌙',name:'Stay up 30 min late',cost:40},
   {id:'r3',icon:'🎬',name:'Anime movie night',cost:80},
-  {id:'r4',icon:'🐱',name:'Giant kitty plushie',cost:600},
-  ...KITTY.map(r=>({...r}))],kitty:2,
+  {id:'r4',icon:'🐱',name:'Giant kitty plushie',cost:600}];
+const STARTERS=[...FIRST,...KITTY],SMALL=['r2','r1','k6','k1','r4'];
+const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),selfCap:10,weekCap:10,
+ acts:actsAt(20),actsV:2,tiersV:1,simpleV:1,
+ rewards:SMALL.map(id=>({...STARTERS.find(r=>r.id===id)})),kitty:2,shopV:1,
  log:[]});
 
 let S;
@@ -437,6 +457,10 @@ function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New 
   // simpleV 1: just Bike ride, Drawing and Reading, and a $10 weekly max. cfgAt moves by 1, not to now, so a
   // phone that updates late can't undo settings changed since on the other one.
   if(d.simpleV!==1&&Array.isArray(d.acts)){d.acts=actsAt(Math.max(1,Math.round(+d.rate)||20));if(d.weekCap==null)d.weekCap=10;d.simpleV=1;d.cfgAt=(d.cfgAt||0)+1}
+  // shopV 1: a smaller shop. Only starters nobody touched go: anything renamed, repriced, given a picture or
+  // icon, added, wished for, or being saved for stays.
+  if(d.shopV!==1&&Array.isArray(d.rewards)){d.rewards=d.rewards.filter(r=>{const o=STARTERS.find(x=>x.id===r.id);
+      return !o||SMALL.includes(r.id)||r.id===d.goal||r.img||r.name!==o.name||r.icon!==o.icon||+r.cost!==o.cost});d.shopV=1;d.cfgAt=(d.cfgAt||0)+1}
   return d}
 kittify(S);
 let db=null,docRef=null,remoteReady=false;
@@ -492,7 +516,10 @@ function ptsFor(a,q){const T=tiersOf(a);if(!T.length)return Math.round(a.pts*q);
 const nextStep=(a,q)=>tiersOf(a).find(s=>s.h>q+1e-9);
 const clampQ=(a,q)=>a.unit==='hour'?Math.min(12,Math.max(.25,Math.round((+q||1)*4)/4)):Math.min(20,Math.max(1,Math.round(+q||1)));
 const hrs=h=>h+(h===1?' hour':' hours');
-const actSmall=(x,kid)=>{const T=tiersOf(x);return T.length?'Special in one go: '+T.map(s=>`${s.h}h ${cash$(s.pts)}`).join(' · '):`${x.pts} ${kid?'paw ':''}points ${x.unit==='hour'?'an hour':'each time'}`};
+// Under each activity button: what it pays, in dollars for the grown-ups and points for her
+const actSmall=(x,kid)=>{const T=tiersOf(x),n=p=>kid?String(p):cash$(p);return T.length?`Up to ${n(Math.max(...T.map(s=>s.pts)))}`:`${n(x.pts)} ${x.unit==='hour'?'an hour':'each'}`};
+// The one-tap amounts in the log box: half the first step and then each step of a special, or the usual ones
+const quickOf=a=>{const T=tiersOf(a);return a.unit!=='hour'?[1,2,3]:T.length?[...new Set([clampQ(a,T[0].h/2),...T.map(s=>s.h)])]:[.25,.5,1,2]};
 // pictures on rewards: small JPEGs kept as data URLs in the cafe (no separate storage)
 const PIC=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const okPic=s=>typeof s==='string'&&s.length<200000&&PIC.test(s);
@@ -655,7 +682,7 @@ $('yayGo').onclick=yayOff;
 $('yay').addEventListener('click',e=>{if(e.target===$('yay'))yayOff()});
 
 // ---------- overlays ----------
-const open=id=>{$(id).classList.add('on');setTimeout(()=>$(id).querySelector('button:not([disabled])')?.focus(),20)};
+const open=id=>{$(id).classList.add('on');setTimeout(()=>[...$(id).querySelectorAll('button:not([disabled])')].find(b=>b.offsetParent)?.focus(),20)};
 const close=id=>$(id).classList.remove('on');
 document.querySelectorAll('.ov').forEach(o=>{
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))close(o.id)});
@@ -686,18 +713,30 @@ let cur=null,q=1,day=0;
 const logDay=()=>{const d=new Date();d.setDate(d.getDate()-day);return d.getTime()};
 const setDay=()=>$('when').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===day)));
 $('when').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){day=+b.dataset.d;setDay();showQty()}});
+// What n of the open activity is worth now: its full points, and what still fits under the weekly max
+let more=false;
+function worth(n){const est=KID&&K.v?kidEst(K.v):null,full=ptsFor(cur,n),left=KID?(est?est.weekLeft:full):weekLeft(logDay()),p=Math.min(full,left);
+  return{full,p,left,asks:!!est&&full>est.left}}
 function showQty(){
-  const full=ptsFor(cur,q),ns=nextStep(cur,q),left=KID?(K.v?kidEst(K.v).weekLeft:full):weekLeft(logDay()),p=Math.min(full,left);
-  $('qty').textContent=fmtQty(q,cur.unit);
-  $('logPrev').textContent=p<full?(p?`= ${p} ${KID?'paw ':''}points + ${full} XP`:`= ${full} XP`):KID?`= ${p} paw points`:`= ${p} points (${usd(p)})`;
-  let h=ns?`Keep going! ${hrs(ns.h)} in one go = ${ns.pts} ${KID?'paw ':''}points (${cash$(ns.pts)})`:'';
-  if(p<full)h=KID?`${p?'This fills':'You already filled'} this week's paw points! You still get all ${full} XP.`
-    :`${p?'This reaches':'She already reached'} the ${cash$(weekMax())} weekly max. The rest counts as XP.`;
-  if(KID&&K.v&&full>kidEst(K.v).left)h=`A grown-up checks this one first, then you get ${p?p+' paw points':full+' XP'}.`;
+  $('times').hidden=more;$('logMore').hidden=!more;$('logOther').hidden=more;$('logGo').hidden=!more;
+  const say=w=>w.p<w.full?(w.p?`${w.p} ${KID?'paw ':''}points + ${w.full} XP`:`${w.full} XP`):KID?`${w.p} paw points`:`${w.p} points (${cash$(w.p)})`;
+  const w=worth(q),ns=nextStep(cur,q);let h='';
+  if(!more){
+    $('times').innerHTML=quickOf(cur).map(n=>{const x=worth(n);return `<button data-q="${n}"><b>${fmtQty(n,cur.unit)}</b><small>${say(x)}${x.asks?'<br>a grown-up checks it':''}</small></button>`}).join('');
+    if(!w.left)h=KID?"This week's paw points are full! You still get all the XP.":`She already reached the ${cash$(weekMax())} weekly max. This counts as XP.`;
+  }else{
+    $('qty').textContent=fmtQty(q,cur.unit);$('logPrev').textContent='= '+say(w);
+    h=ns?`Keep going! ${hrs(ns.h)} in one go = ${ns.pts} ${KID?'paw ':''}points (${cash$(ns.pts)})`:'';
+    if(w.p<w.full)h=KID?`${w.p?'This fills':'You already filled'} this week's paw points! You still get all ${w.full} XP.`
+      :`${w.p?'This reaches':'She already reached'} the ${cash$(weekMax())} weekly max. The rest counts as XP.`;
+    if(w.asks)h=`A grown-up checks this one first, then you get ${w.p?w.p+' paw points':w.full+' XP'}.`;
+  }
   $('logHint').hidden=!h;$('logHint').textContent=h;
 }
-function openLog(){q=1;day=0;setDay();$('logIc').textContent=cur.icon;$('logName').textContent=cur.name;
-  $('when').hidden=!!KID;$('logGo').textContent=KID?'Add it!':'Add points';showQty();open('logOv')}
+function openLog(){q=1;day=0;more=false;setDay();$('logIc').textContent=cur.icon;$('logName').textContent=cur.name;
+  $('when').hidden=!!KID;$('logGo').textContent=KID?'Add it!':'Add points';$('logOther').textContent=cur.unit==='hour'?'Other length':'More';showQty();open('logOv')}
+$('logOther').onclick=()=>{more=true;showQty();$('plus').focus()};
+$('times').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||$('logGo').disabled)return;q=+b.dataset.q;$('logGo').onclick()});
 $('acts').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   cur=S.acts.find(x=>x.id===b.dataset.act);if(!cur)return;openLog();
@@ -1097,7 +1136,9 @@ function kidAbsorb(d){
     if(e.status==='ok')fitWeek(e);
     S.log.push(e);got.push(e);
   }
-  const pr=pk&&S.rewards.find(r=>r.id===pk.id);
+  let pr=pk&&S.rewards.find(r=>r.id===pk.id);
+  // she picked a starter treat just before the shop got smaller: put it back for her
+  if(pk&&!pr&&(d.rewards||[]).some(r=>r&&r.id===pk.id)){const o=STARTERS.find(r=>r.id===pk.id);if(o){pr={...o};S.rewards.push(pr);cfg=true}}
   if(pr&&S.goal!==pr.id){S.goal=pr.id;cfg=true}
   if(got.length)S.log.sort((x,y)=>y.t-x.t);
   if(got.length||cfg)save(cfg?1:0);
@@ -1215,7 +1256,7 @@ function renderKid(v){
   const can=est.cap>0&&Array.isArray(v.acts)&&v.acts.length>0;
   $('kSelf').hidden=!can;
   if(can){$('kacts').innerHTML=v.acts.map(x=>`<button class="act" data-kact="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x,true))}</small></button>`).join('');
-    $('kSelfNote').textContent=est.left>0?`Tap what you did. Up to ${est.cap} paw points a day count straight away (${est.left} left today). Bigger things wait for a grown-up to say OK.`:`You've added ${est.cap} paw points today, wow! New things wait for a grown-up to say OK.`}
+    $('kSelfNote').textContent=est.left>0?`Up to ${est.cap} paw points a day count straight away (${est.left} left today). A grown-up checks bigger things.`:`You've added ${est.cap} paw points today, wow! A grown-up checks new things.`}
   $('histT').textContent='What I did';
   $('hist').innerHTML=[...est.list,...(v.recent||[])].map(e=>line(e)).join('')||'<li class="empty">Your adventures will show up here.</li>';
   K.wishes=v.wishes||[];renderWishes();

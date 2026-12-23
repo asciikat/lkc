@@ -22,7 +22,7 @@ const shown=p=>p.evaluate(()=>{const b=[...document.querySelectorAll('#week b')]
   return[document.getElementById('bal').textContent,parseInt(b[1]),parseInt(b[2]),Math.round(parseFloat(b[3].slice(1))*20)].join(' ')});
 const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('pointquest.v1')));
 const once=log=>new Set(log.map(e=>e.id)).size===log.length;
-const add=async(p,act)=>{await p.click(`[data-act=${act}]`);await p.click('#logGo');await dismiss(p)};
+const add=async(p,act)=>{await p.click(`[data-act=${act}]`);await p.click('#times [data-q="1"]');await dismiss(p)};
 // wait until it's so (or 8 seconds have gone), so a slow computer doesn't fail a check
 const until=async f=>{for(let i=0;i<80;i++){if(await f())return true;await W(100)}return false};
 const signIn=async p=>{await p.click('#openParent');await p.click('#famSign');await W(250)};

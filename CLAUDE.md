@@ -38,7 +38,7 @@ branding (a real creator's brand).
 
 State `S` (localStorage key `pointquest.v1`, kept for older saves):
 `{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, selfCap, note,
-kitty, actsV, tiersV, weekCap, simpleV}`.
+kitty, actsV, tiersV, weekCap, simpleV, shopV}`.
 
 - `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?, xp?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
@@ -81,11 +81,13 @@ kitty, actsV, tiersV, weekCap, simpleV}`.
   `gone`; settings come from whichever has the newer `cfgAt`. Sync writes go through a Firestore
   transaction, so two phones logging at once both keep their entries.
 - `kittify(d)` runs on every load and merge and holds one-off migrations (flags `kitty`,
-  `actsV`, `tiersV`, `simpleV`). Add new migrations there behind a new flag, and give anything new a
+  `actsV`, `tiersV`, `simpleV`, `shopV`). Add new migrations there behind a new flag, and give anything new a
   fixed id, so that two phones migrating produce the same result. Don't raise an old flag's number: a
   phone still on the old page would undo it. Move `cfgAt` by 1 rather than to now, so a phone that
   updates late can't undo newer settings from the other one.
 - `simpleV` 1 (December 2026): the owner asked for just Bike ride, Drawing and Reading "for now".
+- `shopV` 1 (December 2026): the shop went from 16 starter treats to the five in `SMALL`. It drops only
+  starters nobody touched (same name, icon and price as in `STARTERS`, no picture, not the goal).
 
 Firestore:
 
@@ -139,16 +141,16 @@ node tests/sync-test.js & node tests/points-test.js & node tests/history-test.js
 ```
 
 `points-test.js` covers one grown-up phone on its own with a held clock: the three activities, the
-weekly max (partly fitting, XP only, bonus, spending, changing it, Yesterday, a new week) and an
-older save moving over.
+weekly max (partly fitting, XP only, bonus, spending, changing it, Yesterday, a new week), Other
+length, the double-tap guard, and an older save moving over (activities and the smaller shop).
 
 `sync-test.js` opens a grown-up "phone" and her page against an in-memory stand-in for Firestore that applies
 the same membership rules and the same `kidviews` limits, then prints `ok` or `FAIL` for each check
-(and exits with 1 if any fail): the bike special's steps, her own logging (counts at once, then
+(and exits with 1 if any fail): the one-tap times, the bike special's steps, her own logging (counts at once, then
 waits for Count it), the weekly max on both pages, her prize pick, the milestone party on both pages, the note, dropping
 pictures, the wish list, her page not changing `bal`, a made-up claim being clamped, and turning
-the link off. Screenshots of both pages at 390, 820 and 1440 px in light and dark, and of
-Settings, go to `/tmp/lkc-*.png`. The stand-in doesn't prove the real rules; the first real
+the link off. Screenshots of both pages at 390, 820 and 1440 px in light and dark, of
+the log box and of Settings, go to `/tmp/lkc-*.png`. The stand-in doesn't prove the real rules; the first real
 sign-in does.
 
 `history-test.js` starts from saved cafes with 400 to about 9,900 entries and compares what the page
@@ -157,6 +159,15 @@ shows (balance, all time, spent, paid out) with sums worked out from whole entri
 both logging at once, a phone still on an old copy of the page cutting the cloud to 400, Start over with
 5,000 entries, and a cafe at the size limit. The stand-in refuses a document over 1 MiB, as Firestore does.
 To give a test phone saved data use `dev(..., seed)` or `open(..., edit)`, not an init script (`standin.js` says why).
+
+## Logging in two taps
+
+Activity buttons come first on both pages, above the jar and the bars. Tapping one opens `#logOv` with
+the one-tap times (`quickOf`: 15 min, 30 min, 1 h, 2 h; for a special, half the first step and then each
+step; 1, 2, 3 for each-time activities). A time logs at once, with Undo on the grown-ups' page; **Other
+length** shows the − / + stepper. `worth(n)` works out what each one earns now (weekly max, and whether
+a grown-up checks it). The times take no taps for 0.35 s after opening (`arm` in the CSS), so a double
+tap on an activity can't log one by accident.
 
 ## Kitty bar and milestones
 

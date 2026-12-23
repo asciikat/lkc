@@ -59,6 +59,7 @@ const U='file://'+require('path').resolve(__dirname,'..','index.html');
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 // close whatever popped up after logging: the message dialog or the milestone party
 const dismiss=async p=>{for(const s of ['#yayGo','#msgBtns button']){if(await p.isVisible(s))await p.click(s)}};
-const log=async(p,sel,plus)=>{await p.click(sel);for(let i=0;i<plus;i++)await p.click('#plus');await p.click('#logGo');await W(300);await dismiss(p)};
+// tap an activity, then a time
+const log=async(p,sel,h)=>{await p.click(sel);await p.click(`#times [data-q="${h}"]`);await W(300);await dismiss(p)};
 const bal=p=>p.textContent('#bal');
 module.exports={start,check,bytes,U,W,dismiss,log,bal};
