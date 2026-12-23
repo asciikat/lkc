@@ -1,7 +1,7 @@
 # Little Kitty Cafe: notes for Claude
 
-A rewards tracker a parent keeps for their daughter. Grown-ups log what she did (bike ride, school
-bag, art...) and she earns **paw points**, which they spend on treats from the **Kitty shop** or pay
+A rewards tracker a parent keeps for their daughter. Grown-ups log what she did (bike ride, drawing,
+reading) and she earns **paw points**, which they spend on treats from the **Kitty shop** or pay
 out as cash. She has her own read-only page with a **wish list**. The look is pastel kawaii
 kitty, in the spirit of Aphmau and cute anime cats, but it never uses Aphmau's name, characters or
 branding (a real creator's brand).
@@ -31,22 +31,29 @@ branding (a real creator's brand).
   kept identical.
 - `manifest.webmanifest`, `icons/`: Add to Home Screen. The manifest has no `start_url` on purpose,
   so a home-screen icon made from her `?kid=` link keeps that link.
-- `tests/sync-test.js`: Playwright test with a stand-in Firebase (see Testing).
+- `tests/sync-test.js`, `tests/points-test.js`: Playwright tests (see Testing).
 
 ## How the data works
 
 State `S` (localStorage key `pointquest.v1`, kept for older saves):
 `{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, selfCap, note,
-kitty, actsV, tiersV}`.
+kitty, actsV, tiersV, weekCap, simpleV}`.
 
-- `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?}`.
+- `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?, xp?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
   `by:'her'` marks what she logged from her page; `status:'pending'` waits for Count it.
-- `rate` is the number of points per $1 (20 by default). Level: one per 250 lifetime points.
+- `rate` is the number of points per $1 (20 by default). Level: one per 250 XP.
+- **The weekly max**: the owner wants to pay $10 a week at most. `weekCap` is in dollars (10 by
+  default), so it holds if `rate` changes. `fitWeek(e)` runs when an earn entry starts to count
+  (logged, taken in from her page, or Count it) and cuts `pts` to what still fits in that entry's own
+  week (`weekOf`: Monday to Sunday, local time). If it cuts, `xp` keeps the full worth. `xpOf(e)` is
+  `xp` or else `pts`; levels and `selfCap` use it. Entries are not worked out again later, so changing
+  the max never touches past weeks. Bonus entries are outside the max. Two phones logging at the very
+  same moment (or one offline) can go one entry over.
 - `acts[]`: `{id, icon, name, pts, unit: hour|time, tiers?}`. `tiers` is a special for longer in
-  one go, `[{h, pts}]` (Bike ride: 1 h = 20, 2 h = 100, 3 h = 200, so $1, $5, $10 at 20 a dollar).
+  one go, `[{h, pts}]` (Bike ride: 1 h = 20, 2 h = 60, 3 h = 100, so $1, $3, $5 at 20 a dollar).
   `ptsFor(a, q)`: under the first step a share of it, between steps the step below, past the last
-  the last. Each log entry is one go, so two 1-hour rides are $2, not $5.
+  the last. Each log entry is one go, so two 1-hour rides are $2, not $3.
 - `rewards[]`: `{id, icon, name, cost, img?}`. `img` is a small JPEG data URL (220 px at most, made
   by `toPic`, checked by `okPic`), all of them under `PICMAX` (450,000 chars) because the cafe doc
   and her summary must stay under Firestore's 1 MiB. Log entries keep only the emoji `icon`.
@@ -60,8 +67,11 @@ kitty, actsV, tiersV}`.
   `gone`; settings come from whichever has the newer `cfgAt`. Sync writes go through a Firestore
   transaction, so two phones logging at once both keep their entries.
 - `kittify(d)` runs on every load and merge and holds one-off migrations (flags `kitty`,
-  `actsV`, `tiersV`). Add new migrations there behind a new flag, and give anything new a fixed id, so that
-  two phones migrating produce the same result.
+  `actsV`, `tiersV`, `simpleV`). Add new migrations there behind a new flag, and give anything new a
+  fixed id, so that two phones migrating produce the same result. Don't raise an old flag's number: a
+  phone still on the old page would undo it. Move `cfgAt` by 1 rather than to now, so a phone that
+  updates late can't undo newer settings from the other one.
+- `simpleV` 1 (December 2026): the owner asked for just Bike ride, Drawing and Reading "for now".
 
 Firestore:
 
@@ -69,14 +79,15 @@ Firestore:
   emails can read or update it (`isMember` in the rules). Joining phones find it with
   `where('members','array-contains',email)` or the invite link `#cafe-<id>`.
 - `kidviews/{key}`: a summary for her page that the grown-ups' app writes (`kidSummary()`:
-  `cafe, kid, bal, rate, life, goal, rewards, acts, selfCap, selfDay, selfUsed, note, recent`)
+  `cafe, kid, bal, rate, life, goal, rewards, acts, selfCap, selfDay, selfUsed, week, weekMax,
+  weekUsed, note, recent`)
   plus three things her page writes. Anyone with the key can read it; without being a member,
   only these can be changed (`kidFieldsOk` in the rules):
   - `wishes[]` (at most 40): `{id, t, icon, name, why, status: new|seen|shop, cost?}`.
     **Put in shop** adds a reward with id `'w'+wish.id`.
   - `claims[]` (at most 30): what she did, `{id, t, act, qty}`. The grown-ups' app
     (`kidAbsorb`) makes each one a log entry with the fixed id `'c'+claim.id`, working out the
-    points itself from its own activities (`clampQ`, `ptsFor`, `selfCap`), then removes the
+    points itself from its own activities (`clampQ`, `ptsFor`, `selfCap`, `fitWeek`), then removes the
     claims in the same write as a fresh summary. Her page shows claims not yet taken as
     "On its way" (`kidEst`), with the same sums.
   - `pick` (`{id, t}` or null): the prize she picked. The grown-ups' app sets `goal` and clears it.
@@ -110,13 +121,17 @@ Firestore:
 
 ```
 npm i -g playwright   # or use a preinstalled Playwright
-node tests/sync-test.js
+node tests/sync-test.js & node tests/points-test.js & wait
 ```
 
-It opens a grown-up "phone" and her page against an in-memory stand-in for Firestore that applies
+`points-test.js` covers one grown-up phone on its own with a held clock: the three activities, the
+weekly max (partly fitting, XP only, bonus, spending, changing it, Yesterday, a new week) and an
+older save moving over.
+
+`sync-test.js` opens a grown-up "phone" and her page against an in-memory stand-in for Firestore that applies
 the same membership rules and the same `kidviews` limits, then prints `ok` or `FAIL` for each check
 (and exits with 1 if any fail): the bike special's steps, her own logging (counts at once, then
-waits for Count it), her prize pick, the milestone party on both pages, the note, dropping
+waits for Count it), the weekly max on both pages, her prize pick, the milestone party on both pages, the note, dropping
 pictures, the wish list, her page not changing `bal`, a made-up claim being clamped, and turning
 the link off. Screenshots of both pages at 390, 820 and 1440 px in light and dark, and of
 Settings, go to `/tmp/lkc-*.png`. The stand-in doesn't prove the real rules; the first real

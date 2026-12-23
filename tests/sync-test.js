@@ -55,32 +55,33 @@ check('her link made',/^[A-Za-z0-9]+$/.test(key||''),link.replace(/^.*\?/,'?'));
 check('her daily limit shows 10',(await A.inputValue('#kCap'))==='10');
 await A.click('#closeParent');
 
-// ---- bike special: 2 hours in one go = $5 = 100 points at 20 points for $1
-check('bike card shows the special',/Special in one go: 1h \$1 · 2h \$5 · 3h \$10/.test(await A.textContent('[data-act=b1] small')),await A.textContent('[data-act=b1] small'));
+// ---- bike special: 2 hours in one go = $3 = 60 points at 20 points for $1
+check('just the three activities',(await A.$$eval('#acts .act span',e=>e.map(x=>x.textContent))).join()==='Bike ride,Drawing,Reading');
+check('bike card shows the special',/Special in one go: 1h \$1 · 2h \$3 · 3h \$5/.test(await A.textContent('[data-act=b1] small')),await A.textContent('[data-act=b1] small'));
 await A.click('[data-act=b1]');
-check('1 hour hint: keep going to 2 hours',/2 hours in one go = 100 points \(\$5\)/.test(await A.textContent('#logHint')),await A.textContent('#logHint'));
+check('1 hour hint: keep going to 2 hours',/2 hours in one go = 60 points \(\$3\)/.test(await A.textContent('#logHint')),await A.textContent('#logHint'));
 for(let i=0;i<2;i++)await A.click('#plus');
 check('1.5 hours pays the step below',/= 20 points/.test(await A.textContent('#logPrev')),await A.textContent('#logPrev'));
 for(let i=0;i<2;i++)await A.click('#plus');
-check('2 hours = 100 points',/= 100 points \(\$5\.00\)/.test(await A.textContent('#logPrev')),await A.textContent('#logPrev'));
+check('2 hours = 60 points',/= 60 points \(\$3\.00\)/.test(await A.textContent('#logPrev')),await A.textContent('#logPrev'));
 await A.click('#logGo');await W(300);await dismiss(A);
-check('balance after the 2-hour ride',await bal(A)==='100',await bal(A));
+check('balance after the 2-hour ride',await bal(A)==='60',await bal(A));
 check('kitty bar shows the prize',(await A.isVisible('#aim'))&&(await A.textContent('#aimName'))==='Giant kitty plushie',await A.textContent('#aimN'));
 await W(1800);
 
 // ---- her page
 const Kd=await dev(null,U+'?kid='+key,{width:820,height:1180});await W(700);
-check('her page: name, points, no Settings',(await Kd.textContent('#title'))==="Lily's Little Kitty Cafe"&&await bal(Kd)==='100'&&!(await Kd.isVisible('#openParent'))&&!(await Kd.isVisible('#acts')));
+check('her page: name, points, no Settings',(await Kd.textContent('#title'))==="Lily's Little Kitty Cafe"&&await bal(Kd)==='60'&&!(await Kd.isVisible('#openParent'))&&!(await Kd.isVisible('#acts')));
 check('her page: kitty bar and her own buttons',(await Kd.isVisible('#aim'))&&(await Kd.isVisible('#kacts')),await Kd.textContent('#kSelfNote'));
 
-// she logs a small thing: counts at once
-await log(Kd,'[data-kact=b2]',0);
-check('her 5 shows straight away on her page',await bal(Kd)==='105',await bal(Kd));
+// she logs a small thing (30 minutes of reading): counts at once
+await Kd.click('[data-kact=b7]');await Kd.click('#minus');await Kd.click('#minus');await Kd.click('#logGo');await W(300);await dismiss(Kd);
+check('her 10 shows straight away on her page',await bal(Kd)==='70',await bal(Kd));
 await W(1500);
-check('grown-up phone took it in',await bal(A)==='105',await bal(A));
+check('grown-up phone took it in',await bal(A)==='70',await bal(A));
 check('grown-up history says she added it',/she added it/.test(await A.textContent('#hist li:first-child')),await A.textContent('#hist li:first-child small'));
 check('her claims were cleared',(docs.kidviews[key].claims||[]).length===0);
-check('her page still 105 after the grown-up took it',await bal(Kd)==='105',await bal(Kd));
+check('her page still 70 after the grown-up took it',await bal(Kd)==='70',await bal(Kd));
 
 // she logs something bigger than what's left today: waits for Count it
 await Kd.click('[data-kact=b1]');
@@ -88,10 +89,10 @@ check('her hint: a grown-up checks this one',/grown-up checks this one/.test(awa
 await Kd.click('#logGo');await W(300);
 check('her message: sent to your grown-ups',(await Kd.textContent('#msgT'))==='Sent to your grown-ups!');
 await dismiss(Kd);await W(1500);
-check('bigger one waits on the grown-up phone',await bal(A)==='105'&&await A.isVisible('#hist [data-ok]'),await A.textContent('#hist li:first-child'));
+check('bigger one waits on the grown-up phone',await bal(A)==='70'&&await A.isVisible('#hist [data-ok]'),await A.textContent('#hist li:first-child'));
 check('her page shows it waiting',/Waiting for a grown-up/.test(await Kd.textContent('#hist')));
 await A.click('#hist [data-ok]');await W(1800);
-check('Count it adds it',await bal(A)==='125'&&await bal(Kd)==='125',`${await bal(A)} / ${await bal(Kd)}`);
+check('Count it adds it',await bal(A)==='90'&&await bal(Kd)==='90',`${await bal(A)} / ${await bal(Kd)}`);
 
 // ---- she picks her prize
 await Kd.click('[data-aim=k5]');await W(1500);
@@ -99,8 +100,8 @@ check('her page aims for the headband',(await Kd.textContent('#aimName'))==='Cat
 check('grown-up goal follows her pick',(await A.textContent('#aimName'))==='Cat ear headband'&&/Her prize/.test(await A.textContent('[data-rid=k5]')));
 check('pick cleared after',docs.kidviews[key].pick==null);
 
-// ---- milestone party: 125 of 160 is past 75% already (quiet); Running club x3 (+45) reaches it, a party on both
-await A.click('[data-act=b4]');await A.click('#plus');await A.click('#plus');await A.click('#logGo');await W(400);
+// ---- milestone party: 90 of 160 is past halfway already (quiet); a 3-hour ride (+100) reaches it, a party on both
+await A.click('[data-act=b1]');for(let i=0;i<8;i++)await A.click('#plus');await A.click('#logGo');await W(400);
 check('grown-up party at 100%',await A.isVisible('#yay')&&/DID IT/.test(await A.textContent('#yayT')),await A.textContent('#yayT'));
 await A.screenshot({path:'/tmp/lkc-party-parent.png'});
 await A.click('#yayGo');await W(1800);
@@ -149,6 +150,25 @@ const t2=await Kd.evaluate(async k=>{try{await firebase.firestore().collection('
 await W(1800);
 const big=await A.evaluate(()=>JSON.parse(localStorage.getItem('pointquest.v1')).log.find(e=>e.id==='czz'));
 check('a made-up claim is clamped and waits for Count it',t2==='allowed'&&big&&big.qty===12&&big.status==='pending',big&&`${big.qty}h ${big.pts} ${big.status}`);
+
+// ---- the weekly max ($10 = 200 points): 190 so far, so only 10 of the next 100 count as money
+const lvl=p=>p.textContent('#lvlNext');
+check('both pages show the week',(await A.textContent('#wkN'))==='$9.50 of $10'&&(await Kd.textContent('#wkN'))==='190 of 200 paw points',await A.textContent('#wkN')+' / '+await Kd.textContent('#wkN'));
+await A.click('#hist [data-ok]');await W(1800);
+check('Count it stops at the weekly max',await bal(A)==='200'&&await bal(Kd)==='200',`${await bal(A)} / ${await bal(Kd)}`);
+check('the rest is XP on both pages',(await lvl(A))==='210 more XP to level 3'&&(await lvl(Kd))===(await lvl(A)),await lvl(Kd));
+check('her page says the week is full',/Weekly max reached/.test(await Kd.textContent('#wkMsg')),await Kd.textContent('#wkMsg'));
+await A.click('#openParent');await A.fill('#kCap','500');await A.click('#closeParent');await W(1500);
+await Kd.click('[data-kact=b7]');await Kd.click('#minus');await Kd.click('#minus');
+check('her hint: XP only now',(await Kd.textContent('#logPrev'))==='= 10 XP'&&/still get all 10 XP/.test(await Kd.textContent('#logHint')),await Kd.textContent('#logHint'));
+await Kd.click('#logGo');await W(300);
+check('her message is about XP',(await Kd.textContent('#msgT'))==='+10 XP!',await Kd.textContent('#msgT'));
+await dismiss(Kd);await W(1500);
+check('her own logging past the max gives XP, no money',await bal(A)==='200'&&await bal(Kd)==='200'&&(await lvl(A))==='200 more XP to level 3'&&(await lvl(Kd))===(await lvl(A)),await lvl(Kd));
+check('history shows it as XP',/\+10 XP/.test(await Kd.textContent('#hist li:first-child .pts')));
+// something she tapped just before it was taken off the list still counts, from the last summary
+docs.kidviews[key].acts.push({id:'old',icon:'🎒',name:'Empty school bag',pts:5,unit:'time'});docs.kidviews[key].claims=[{id:'oldc',t:Date.now(),act:'old',qty:1}];bcast('kidviews',key);await W(1500);
+check('a claim for a removed activity is not lost',/Empty school bag/.test(await A.textContent('#hist')));
 
 // ---- screenshots: phone, iPad, computer, light and dark
 for(const [p,who] of [[A,'parent'],[Kd,'kid']]){
