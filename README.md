@@ -7,12 +7,16 @@ the Kitty shop or pay them out as cash. The cat jar fills with coins and hearts 
 she's saving for, and a kitty bar walks toward it with a big party at ¼, ½, ¾ and the full prize.
 
 - Activities pay **per hour** (logged in 15-minute steps) or **each time**, for today, yesterday
-  or 2 days ago. It starts with Bike ride, Empty school bag (5), Did art (10), Running club (15)
-  and Walking (20 an hour). Change them in Settings.
+  or 2 days ago. It starts with just three: Bike ride, Drawing and Reading, each 20 points ($1) an
+  hour. Change them in Settings.
+- **Weekly max**: what she does earns up to $10 a week (200 points), Monday to Sunday. After that it
+  still gives **XP**, so her level keeps going up, but no more money until Monday. Treats and cash
+  both come out of the same points. Bonus points you give by hand are on top. Change the max in
+  Settings → Activities and points.
 - A per-hour activity can have a **special** that pays more for longer **in one go**, like tickets
-  at an arcade. Bike ride starts with $1 for 1 hour, $5 for 2 hours and $10 for 3 hours (20, 100
-  and 200 points). In between pays the step below (1.5 hours is $1), under an hour pays a share
-  (30 minutes is 50c), and past 3 hours stays $10. Two 1-hour rides are $2.
+  at an arcade. Bike ride starts with $1 for 1 hour, $3 for 2 hours and $5 for 3 hours (20, 60
+  and 100 points). In between pays the step below (1.5 hours is $1), under an hour pays a share
+  (30 minutes is 50c), and past 3 hours stays $5. Two 1-hour rides are $2.
 - The shop starts with kitty and anime rewards (plushies, anime books and manga, a cat ear
   headband, a cat café visit and more), cheapest first. Rename, reprice or delete any of them.
 - **Pictures for treats**: on a computer, drag a picture onto the Kitty shop to make a new treat
@@ -21,7 +25,7 @@ she's saving for, and a kitty bar walks toward it with a big party at ¼, ½, ¾
 - **Points for $1** sets the cash rate (20 by default, so 50 points is worth $2.50).
 - **History** lists everything, each with ✕ to remove a mistake (and Undo). **So far** shows
   points earned this week and all time, spent on treats and paid out in cash.
-- **Settings** has her name, the rate, activities, rewards, bonus or take-away points, and
+- **Settings** has her name, the rate, the weekly max, activities, rewards, bonus or take-away points, and
   backup copy and restore.
 - Without sharing, data stays in the browser it's used in (copy a backup to move it).
 
