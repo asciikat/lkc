@@ -6,6 +6,10 @@ pinks and lavender with a kawaii cat jar, sparkles and blocky pixel edges. You l
 the Kitty shop or pay them out as cash. The cat jar fills with coins and hearts toward the prize
 she's saving for, and a kitty bar walks toward it with a big party at ¼, ½, ¾ and the full prize.
 
+- **The kitty cafe** is the scene at the top: her kitty in a cherry blossom garden. Every point she earns is also a
+  **kitty point**, even after the weekly max. Kitty points only buy **Upgrades** for the kitty and never touch her paw
+  points: Sparkly eyes, Loaf mode and Toast (200 each) and a Firework yukata (500). They all go on the same kitty and
+  can be mixed. Loaf mode and Toast can be just an add-on (bread paws, a toast hat) or the full change.
 - **Two taps to log**: tap an activity at the top, then a time (15 min, 30 min, 1 hour, 2 hours).
   **Other length** has the rest, in 15-minute steps.
 - Activities pay **per hour** or **each time**, for today, yesterday or 2 days ago. It starts with just three: Bike ride, Drawing and Reading, each 100 points ($1) an
@@ -65,6 +69,7 @@ kitty jar and bar, the treats and what she did, plus:
   ride, shows on your phone as "Not counted yet" until you tap **Count it** in History.
 - **Aim for this** on any treat picks the prize she's saving for (you can still star one too).
 - **A note for you**: a sticker and a short note you write in Settings → Her own view.
+- **Upgrades** for her kitty, which she gets and puts on by herself. Your page can return one if it was a mistake.
 - **My wish list**, where she adds things she'd love with a picture and why.
 
 No sign-in: the link's long random key is what lets her in, so only share it with her. **Turn off

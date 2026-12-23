@@ -6,6 +6,8 @@ out as cash. She has her own read-only page with a **wish list**. The look is pa
 kitty, in the spirit of Aphmau and cute anime cats, but it never uses Aphmau's name, characters or
 branding (a real creator's brand).
 
+The decisions so far, what could come next and the list of 100 upgrade ideas are in `HANDOFF.md`; keep it up to date.
+
 - Live: https://asciikat.github.io/lkc/ (GitHub Pages, branch `main`, folder `/`)
 - Her page: `https://asciikat.github.io/lkc/?kid=<key>` (made in Settings → Her own view)
 - Repo: `asciikat/lkc`. Mission Possible Pro (`asciikat/mission-possible-pro`) shares the same
@@ -18,7 +20,7 @@ branding (a real creator's brand).
   sign-in.
 - **The daughter** only uses her `?kid=` page on her iPad or phone: she sees her points, logs what
   she did (up to `selfCap` points a day count at once, the rest waits for a grown-up's Count it),
-  picks the prize she's saving for, reads a grown-up's note and keeps her wish list.
+  picks the prize she's saving for, reads a grown-up's note, keeps her wish list and dresses her kitty.
 
 ## Files
 
@@ -31,14 +33,14 @@ branding (a real creator's brand).
   kept identical.
 - `manifest.webmanifest`, `icons/`: Add to Home Screen. The manifest has no `start_url` on purpose,
   so a home-screen icon made from her `?kid=` link keeps that link.
-- `tests/sync-test.js`, `tests/history-test.js`, `tests/points-test.js`: Playwright tests (see Testing).
-  `tests/standin.js` is the stand-in Firebase the first two share.
+- `tests/sync-test.js`, `tests/history-test.js`, `tests/points-test.js`, `tests/cafe-test.js`: Playwright tests (see
+  Testing). `tests/standin.js` is the stand-in Firebase all but `points-test.js` share.
 
 ## How the data works
 
 State `S` (localStorage key `pointquest.v1`, kept for older saves):
 `{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, selfCap, note,
-kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV, bigV, bigAt}`.
+kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV, bigV, bigAt, closet}`.
 
 - `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?, xp?, big?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
@@ -105,7 +107,7 @@ Firestore:
   `where('members','array-contains',email)` or the invite link `#cafe-<id>`.
 - `kidviews/{key}`: a summary for her page that the grown-ups' app writes (`kidSummary()`:
   `cafe, kid, bal, rate, life, goal, rewards, acts, selfCap, selfDay, selfUsed, week, weekMax,
-  weekUsed, note, recent`)
+  weekUsed, note, recent, kp, closet`)
   plus three things her page writes. Anyone with the key can read it; without being a member,
   only these can be changed (`kidFieldsOk` in the rules):
   - `wishes[]` (at most 40): `{id, t, icon, name, why, status: new|seen|shop, cost?}`.
@@ -114,7 +116,8 @@ Firestore:
     (`kidAbsorb`) makes each one a log entry with the fixed id `'c'+claim.id`, working out the
     points itself from its own activities (`clampQ`, `ptsFor`, `selfCap`, `fitWeek`), then removes the
     claims in the same write as a fresh summary. Her page shows claims not yet taken as
-    "On its way" (`kidEst`), with the same sums.
+    "On its way" (`kidEst`), with the same sums. A claim with `look` instead of `act`, `{id, t, look, on, get}`, is an
+    upgrade she got (`get: 1`) or put on or off: see The kitty cafe.
   - `pick` (`{id, t}` or null): the prize she picked. The grown-ups' app sets `goal` and clears it.
   So nothing she writes sets her balance; at worst a made-up claim adds `selfCap` a day.
 - On the claude.ai artifact copy (old, separate data) `window.claude` db is used instead.
@@ -146,7 +149,7 @@ Firestore:
 
 ```
 npm i -g playwright   # or use a preinstalled Playwright
-node tests/sync-test.js & node tests/points-test.js & node tests/history-test.js & wait
+node tests/sync-test.js & node tests/points-test.js & node tests/history-test.js & node tests/cafe-test.js & wait
 ```
 
 `points-test.js` covers one grown-up phone on its own with a held clock: the three activities, the
@@ -167,11 +170,39 @@ shows (balance, all time, spent, paid out) with sums worked out from whole entri
 400, Undo, two phones where one was away still holding old entries whole (and removed or counted some),
 both logging at once, a phone still on an old copy of the page cutting the cloud to 400, Start over with
 5,000 entries, and a cafe at the size limit. The stand-in refuses a document over 1 MiB, as Firestore does.
+`cafe-test.js` covers kitty points and upgrades: what counts, that paw points never move, getting, wearing, mixing and
+returning looks, Start over, her page with and without a grown-up's app open, made-up claims, two phones with one
+away, and a phone still on the page from before upgrades.
+
 To give a test phone saved data use `dev(..., seed)` or `open(..., edit)`, not an init script (`standin.js` says why).
+
+## The kitty cafe, kitty points and upgrades
+
+The scene (`#scene`, drawn once by `drawCafe`) tops both pages: the garden the owner picked, a cat-eared cafe, and her
+kitty in `#kit`. **Upgrades** (or a tap on the scene) opens `#upOv`, with a mirror (`#stage`) and a card for each look.
+
+- **Kitty points** are a second score that only dresses the kitty: all her XP plus bonus points (`kpEarned`), so they go
+  on after the weekly max. What's left is that minus the prices of what she owns (`kpSpent`), so there's no balance to
+  store, no log entry, and nothing that can touch the paw points. Below 0 shows as 0; she keeps what she has.
+- `LOOKS`: `{id, icon, name, pts, d, opt?}`. `opt` names two versions, the add-on and the full change. The owner wants
+  every big change to have an add-on too ("upgrade the kitty, not totally change it"). Changing a price changes
+  what she has left; never reuse or drop an id.
+- `S.closet`: `{<look id>: {got: when or 0, on: 0|1|2, m: last change}}`. `mergeLooks` joins two phones look by look by the
+  newer `m`, not by `cfgAt`, so use plain `save()`. `behind()` checks it, so a phone on an old page can't lose it.
+  Returning a look and Start over leave `got: 0` with a new `m`, or the other phone would bring it back.
+- `dress(closet, tap, earned)` is the one place that buys or wears, used by the grown-ups' page, `kidAbsorb` and her
+  page's estimate (`herCloset`). It returns null if nothing changes or there aren't enough points.
+- `wearing(closet)` is what shows. Two full changes don't fit on one kitty: the newest stays full, the other shows as
+  its add-on.
+- Her page sends one claim per look, the newest (`kidLook`), so trying things on can't fill the 30 claims. `kidAbsorb`
+  takes activity claims first, then looks. Her page hides Upgrades while the summary has no `closet`.
+- `kittyArt(w)` draws the kitty on 300 by 300 in every mix. A new look: add it to `LOOKS`, draw it there, and check
+  it with each of the others. No ids inside, since the page holds many copies.
+- The jar (`drawJar`) is only the paw point jar and wears nothing.
 
 ## Logging in two taps
 
-Activity buttons come first on both pages, above the jar and the bars. Tapping one opens `#logOv` with
+Activity buttons come first on both pages, right under the scene and title, above the jar and the bars. Tapping one opens `#logOv` with
 the one-tap times (`quickOf`: 15 min, 30 min, 1 h, 2 h; for a special, half the first step and then each
 step; 1, 2, 3 for each-time activities). A time logs at once, with Undo on the grown-ups' page; **Other
 length** shows the − / + stepper. `worth(n)` works out what each one earns now (weekly max, and whether
@@ -193,4 +224,4 @@ dragged from another website usually can't be read (CORS); the toast says to sav
 
 ## Ideas not built yet
 
-- Recurring weekly allowance or bonus.
+See `HANDOFF.md`: the 100 upgrade ideas, a good order to build them in, and a recurring weekly allowance or bonus.

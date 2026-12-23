@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Kitty Cafe</title>
 <meta name="claude:search" content="A cute pastel kitty-themed rewards tracker a parent keeps for their kid, with a view-only page and wish list for the kid: log what the kid did, like a bike ride or reading time, to add paw points, then trade points for cash or gifts. A kawaii cat jar with sparkly anime eyes fills with coins and hearts toward the goal reward. Settings set points per hour or per job, the points-to-dollars rate and the reward shop. Also called a chore chart, allowance tracker or reward chart.">
-<meta name="theme-color" content="#ffc8dd">
+<meta name="theme-color" content="#b9a4ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kitty Cafe">
@@ -34,7 +34,7 @@ button.hot{background:var(--accent);color:#fff}
 input,select{min-height:44px;border-radius:12px;border:2px solid var(--soft);background:var(--card);color:var(--ink);padding:6px 10px;width:100%}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{padding-bottom:0}
+header.band{padding-top:clamp(16px,2.4vw,30px);padding-bottom:0}
 .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,4vw,48px);align-items:center}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}#jar{max-width:260px}}
@@ -199,15 +199,40 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 .yay .yc{font-size:84px;line-height:1;animation:bob2 1s ease-in-out infinite}
 .yay .yc .bigpic{width:120px;height:120px}
 .yay h2{font-size:clamp(30px,8vw,46px);color:var(--accent);letter-spacing:.5px}
+/* the kitty cafe at the top, and the upgrades she gets there */
+.scene{position:relative;height:clamp(236px,36vw,440px);overflow:hidden;background:#b9a4ff;border-bottom:5px solid #4a1f4f;cursor:pointer}
+.scene svg{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:1200/520;transform:translateX(-50%);overflow:visible}
+.scene .petal{animation:drift 9s ease-in-out infinite}
+.cafebar{position:absolute;inset:12px max(5vw,12px) auto;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.kp{white-space:nowrap;background:#fff5fa;color:#4a1f4f;border:3px solid #4a1f4f;border-radius:999px;padding:5px 14px;font-weight:800;font-size:16px}
+#cafeGo{border:3px solid #4a1f4f;background:#ff4fa3;color:#fff;box-shadow:0 4px 0 #4a1f4f}
+#cafeGo.can::after{content:"New!";background:#ffc94d;color:#4a1f4f;border-radius:999px;padding:1px 8px;margin-left:8px;font-size:13px}
+.upbox{width:min(980px,100%);padding-top:0}
+.uptop{display:flex;gap:14px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--card);padding:14px 0 8px}
+.uptop b{display:block;margin-top:4px}
+.upcols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+.stage{position:sticky;top:78px;box-shadow:0 -12px 0 var(--card);z-index:1;border:4px solid #4a1f4f;border-radius:22px;background:linear-gradient(#cdb4ff,#ffd3e6 70%,#9fd8b4 70%)}
+.stage svg,.opt svg{display:block;width:100%}
+.ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ups .rw{box-shadow:none}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts.one{grid-template-columns:minmax(0,1fr);max-width:160px;width:100%;margin:0 auto}
+.rw .opt{display:block;background:#ffe3f0;color:#4a1f4f;border-radius:14px;padding:4px 4px 8px;text-align:center;font-weight:800;font-size:14px;line-height:1.2;box-shadow:inset 0 0 0 2px #4a1f4f}
+.rw button.opt[aria-pressed=true]{background:#ffc94d;box-shadow:inset 0 0 0 4px #4a1f4f}
+@media(max-width:760px){.upcols{grid-template-columns:minmax(0,1fr)}.stage svg{height:min(23vh,190px)}}
+@media(max-width:560px){#cafeGo.can::after{content:"!"}.kp{padding:5px 11px;font-size:15px}.upbox{padding:0 14px 16px}.uptop h2{font-size:22px}.ups{grid-template-columns:minmax(0,1fr)}}
+@keyframes drift{50%{transform:translate(-14px,16px) rotate(24deg)}}
 @keyframes bob{50%{transform:translateX(-50%) translateY(-6px) rotate(6deg)}}
 @keyframes bob2{50%{transform:translateY(-12px) rotate(8deg)}}
 @keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
 @keyframes yayIn{from{transform:scale(.3) rotate(-8deg);opacity:0}}
 @keyframes wiggle{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){.yay .yb,.yay .yc,.kbar .cat,.kbar .ms.on i,.notec.fresh{animation:none}.kbar .fill,.kbar .cat{transition:none}}
+@media(prefers-reduced-motion:reduce){.yay .yb,.yay .yc,.kbar .cat,.kbar .ms.on i,.notec.fresh,.scene .petal{animation:none}.kbar .fill,.kbar .cat{transition:none}}
 </style>
 </head>
 <body>
+<div class="scene" id="scene"><svg id="cafe" viewBox="0 0 1200 520" role="img" aria-label="The kitty cafe garden"></svg>
+  <div class="cafebar"><span class="kp" id="cafeKp" hidden></span><button id="cafeGo" hidden>Upgrades</button></div></div>
 <header class="band"><div class="wrap top">
   <h1 id="title">Little Kitty Cafe</h1>
   <span class="hdr"><span class="pill" id="cloud" hidden></span><button class="ghost po" id="openParent">Settings</button></span>
@@ -312,6 +337,14 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
   <div class="btns"><button class="ghost" data-close>Cancel</button><button class="hot" id="rwGo">Add to the shop</button></div>
 </div></div>
 <input type="file" accept="image/*" id="picIn" hidden>
+
+<!-- kitty upgrades -->
+<div class="ov" id="upOv" role="dialog" aria-modal="true" aria-labelledby="upT"><div class="box upbox">
+  <div class="uptop"><div><h2 id="upT">Kitty upgrades</h2><b id="upKp"></b></div><button data-close>Done</button></div>
+  <p class="note po" style="margin:0">Every point she earns is also a kitty point, even after the weekly max. Kitty points only dress her kitty. They never touch her paw points or your money.</p>
+  <p class="note ko" style="margin:0">Every point you earn is also a kitty point! Use them to dress your kitty. Your paw points stay safe for prizes.</p>
+  <div class="upcols"><div class="stage"><svg id="stage" viewBox="0 8 300 288" role="img" aria-label="Your kitty"></svg></div><div class="ups" id="ups"></div></div>
+</div></div>
 
 <!-- message dialog -->
 <div class="ov" id="msgOv" role="dialog" aria-modal="true" aria-labelledby="msgT"><div class="box">
@@ -445,7 +478,7 @@ const STARTERS=[...FIRST,...KITTY],SMALL=['r2','r1','k6','k1','r4'];
 const fresh=()=>({v:1,kid:'',rate:100,goal:'r4',updated:Date.now(),selfCap:50,weekCap:10,bigV:1,bigAt:Date.now(),
  acts:actsAt(100),actsV:2,tiersV:1,simpleV:1,
  rewards:[CARD(100),...SMALL.map(starter)],kitty:2,shopV:1,cardV:1,
- log:[]});
+ closet:{},log:[]});
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -556,6 +589,30 @@ const picOrIcon=r=>okPic(r.img)?`<img class="pic" src="${r.img}" alt="">`:`<span
 const capOf=()=>S.selfCap==null?50:Math.max(0,Math.round(+S.selfCap)||0);
 const herUsed=t=>{const d=new Date(t).toDateString();return S.log.reduce((n,e)=>e.by==='her'&&e.status==='ok'&&new Date(e.t).toDateString()===d?n+xpOf(e):n,0)};
 
+// ---------- kitty points and upgrades ----------
+// A second score, only for dressing the kitty. Every point she earns counts here too: all her XP (so it goes on after
+// the weekly max) and bonus points. Nothing here touches the paw points. What she has left is what she earned minus
+// the price of what she owns, so there is nothing to keep in step with the log.
+// S.closet: {look id: {got: when, or 0, on: 0 off, 1 on (or the little version), 2 the full change, m: last change}}
+const LOOKS=[
+  {id:'eyes',icon:'✨',name:'Sparkly eyes',pts:200,d:'Big shiny anime eyes with stars in them.'},
+  {id:'loaf',icon:'🍞',name:'Loaf mode',pts:200,d:'Just add bread paws, or go full loaf.',opt:['Bread paws','Full loaf']},
+  {id:'toast',icon:'🧈',name:'Toast',pts:200,d:'Just add a toast hat, or go full toast.',opt:['Toast hat','Full toast']},
+  {id:'yukata',icon:'🎆',name:'Firework yukata',pts:500,d:'Dressed for a summer festival in Japan.'}];
+const kpEarned=()=>S.log.reduce((n,e)=>ok(e)&&isGain(e)?n+xpOf(e):n,0);
+const kpSpent=c=>LOOKS.reduce((n,l)=>c&&c[l.id]&&c[l.id].got?n+l.pts:n,0);
+// What the closet is after one tap, {look, on, t, get:1 to buy it}, or null if that changes nothing or costs too much
+function dress(c,{look,on,t,get},earned){
+  const l=LOOKS.find(x=>x.id===look);if(!l)return null;
+  const o=(c||{})[look]||{},own=!!o.got,n=Math.min(l.opt?2:1,Math.max(0,Math.round(+on)||0));
+  if(own?n===wearing(c)[look]:!get||earned-kpSpent(c)<l.pts)return null;
+  const m=Math.max(+t||0,(o.m||0)+1);return{...c,[look]:{got:own?o.got:m,on:n,m}}}
+// Two phones: each look goes by its own newest change, whoever changed the settings last
+function mergeLooks(a,b){const c={...(b||{})};for(const[k,x]of Object.entries(a||{}))if(!c[k]||(x.m||0)>(c[k].m||0))c[k]=x;return c}
+// What the kitty has on. Two full changes don't fit on one kitty: the newest one stays, the other shows as its add-on.
+function wearing(c){const w={};for(const l of LOOKS){const x=(c||{})[l.id];w[l.id]=x&&x.got?x.on||0:0}
+  if(w.loaf===2&&w.toast===2)w[c.loaf.m>c.toast.m?'toast':'loaf']=1;return w}
+
 // ---------- save / sync ----------
 let saveT;
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -615,6 +672,109 @@ function drawJar(goal=S.rewards.find(r=>r.id===S.goal),have=Math.max(0,avail()))
   $('jar').setAttribute('aria-label',goal?`Kitty jar: ${num(Math.min(have,goal.cost))} of ${num(goal.cost)} points saved for ${goal.name}`:'Kitty jar');
 }
 
+// ---------- the kitty cafe ----------
+// The kitty, drawn on 300 by 300 and used in the scene, in the upgrades' mirror and in the little pictures. w says
+// what it has on (wearing()). There are no ids in it, since the page holds many of these.
+const INK='#4a1f4f',PEACH='#ffd6e8',CRUST='#d98a3d',GOLD='#ffc94d';
+const OUT=`stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`,THIN=OUT.replace('"5"','"3.5"');
+const blossom=(x,y,s,c='#ff8bbd')=>`<g transform="translate(${x} ${y}) scale(${s})">${[0,72,144,216,288].map(a=>`<ellipse cy="-7" rx="5" ry="7" transform="rotate(${a})" fill="${c}"/>`).join('')}<circle r="3.4" fill="${GOLD}"/></g>`;
+const burst=(x,y,r,c)=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="3.6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M0-${(r*.36).toFixed(1)}V-${r}"/>`).join('')}</g>`;
+const twinkle=(x,y,s,c='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="${c}"/>`;
+const butter=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(-7)" ${THIN}><path d="M-22-6l10-14h42l-8 14z" fill="#fff3b0"/><path d="M-22-6h44v18q-6 12-12 2-8 14-16 0-10 8-16-2z" fill="#ffe066"/><path d="M22-6l8-14v16l-8 14z" fill="#f2c53d"/></g>`;
+const steam=(x,y)=>`<path d="M${x} ${y}q-12-12 0-23t0-23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>`;
+const bigEye=(x,y,s,side)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-26-4Q-24-34 0-34 24-34 26-4 27 31 0 32-27 31-26-4Z" fill="${INK}"/><path d="M-20 0Q-19-27 0-27 19-27 20 0 21 25 0 26-21 25-20 0Z" fill="#7a35cf"/><path d="M-20 2Q0-10 20 2 20 25 0 26-20 25-20 2Z" fill="#d062e6"/><path d="M-17 13Q0 6 17 13 13 26 0 26-13 26-17 13Z" fill="#ffb0dc"/><circle cy="3" r="8" fill="#3a1060" opacity=".7"/><ellipse cx="-8" cy="-14" rx="8" ry="9.5" fill="#fff"/><circle cx="9" cy="14" r="4.6" fill="#fff"/>${twinkle(8,-8,.8)}<path d="M${26*side}-10l${9*side}-8M${23*side}-20l${7*side}-9" ${THIN}/></g>`;
+function kittyArt(w){
+  const fur=w.loaf?CRUST:PEACH,inner=w.loaf?'#ff9d8a':'#ff7ab8',nose=(y,flat)=>`<path d="M144 ${y-11}h12l-6 6z" fill="#ff4fa3" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="${flat?`M139 ${y+4}h22`:`M136 ${y-1}q7 9 14 0 7 9 14 0`}" fill="none" ${THIN}/>`;
+  const cheeks=(a,y,r=13)=>[a,300-a].map(x=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="7" fill="#ff4fa3" opacity=".42"/>`).join('');
+  const eyes=(d,y,s)=>bigEye(150-d,y,s,-1)+bigEye(150+d,y,s,1),shut=[116,184].map(x=>`<path d="M${x-13} 150q13-15 26 0" fill="none" ${OUT}/>`).join('');
+  const hat=w.toast===1?(x,y)=>`<g transform="translate(${x} ${y}) rotate(-8)"><path d="M-38-10Q-46-32-20-32 0-38 20-32 46-32 38-10 35-4 36 2V22Q36 31 27 31H-27Q-36 31-36 22V2Q-35-4-38-10Z" fill="#c9792f" ${OUT}/><path d="M-29-11Q-34-23-18-23 0-28 18-23 34-23 29-11 26-4 27 2V17Q27 22 22 22H-22Q-27 22-27 17V2Q-26-4-29-11Z" fill="#ffe0a6"/>${butter(0,0,.72)}</g>`:()=>'';
+  const hair=(x,y)=>blossom(x,y,1.8,'#ff8bd0')+blossom(x+25,y-13,1.2,'#fff');
+  const bow=(y,s)=>`<g transform="translate(150 ${y}) scale(${s})"><path d="M0 0Q-32-26-38 0-32 24 0 0 32-26 38 0 32 24 0 0Z" fill="#ff8bc2" ${THIN}/><circle r="7" fill="${GOLD}" ${THIN}/></g>`;
+  const sparkler=`<path d="M240 238L262 198" stroke="#a8763e" stroke-width="6" stroke-linecap="round"/>${burst(265,190,19,'#ffe58a')}<circle cx="265" cy="190" r="5" fill="#fff"/>`;
+  const floor=`<ellipse cx="150" cy="282" rx="88" ry="9" fill="${INK}" opacity=".22"/>`;
+  if(w.loaf===2){const T='M236 206Q286 200 276 168';
+    return `${floor}<g transform="translate(0 24)"><ellipse cx="150" cy="248" rx="126" ry="16" fill="#fff5fa" ${OUT}/><path d="${T}" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="${T}" fill="none" stroke="${CRUST}" stroke-width="16" stroke-linecap="round"/>
+    <path d="M70 134L70 74Q74 66 84 72L124 106ZM230 134L230 74Q226 66 216 72L176 106Z" fill="${CRUST}" ${OUT}/><path d="M83 108l1-20 20 16zM217 108l-1-20-20 16z" fill="${inner}"/>
+    <path d="M40 220Q26 128 88 112 150 84 212 112 274 128 260 220 260 246 236 246H64Q40 246 40 220Z" fill="${CRUST}" ${OUT}/><path d="M58 218Q46 142 96 128 150 104 204 128 254 142 242 218 242 232 228 232H72Q58 232 58 218Z" fill="#ffe6b8"/>
+    <path d="M112 108q10-14 22-10M146 100q10-12 22-6M182 108q8-8 18-3" stroke="#ffd08a" stroke-width="7" stroke-linecap="round" fill="none"/>${[[74,164],[226,166],[150,130]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4.500" ry="3" fill="#eebd7a"/>`).join('')}
+    ${w.yukata?`<path d="M43 210H257Q262 246 236 246H64Q38 246 43 210Z" fill="#3557c9" ${OUT}/>${burst(74,230,11,GOLD)}${burst(226,230,11,'#ff8bd0')}<path d="M104 210H196V246H104Z" fill="#ff5fa8" ${OUT}/>${bow(228,.95)}`:''}
+    ${w.eyes?eyes(44,168,.84):[108,192].map(x=>`<circle cx="${x}" cy="172" r="8" fill="${INK}"/><circle cx="${x-2.500}" cy="169" r="2.600" fill="#fff"/>`).join('')}${cheeks(w.eyes?76:86,w.eyes?194:190)}${nose(188)}${w.yukata?'':`<path d="M150 192q0 15 8 15t7-13" fill="#ff7ab8" ${THIN}/>`}
+    ${hat(150,84)}${w.yukata?hair(72,116):''}${w.toast===1?steam(66,56)+steam(234,56):steam(96,66)+steam(150,62)+steam(204,66)}</g>`}
+  const full=w.toast===2,tail='M188 256Q250 262 244 212 240 192 226 200',HEAD='M68 144Q68 80 150 80 232 80 232 144 232 204 150 204 68 204 68 144Z';
+  const foot=x=>`<ellipse cx="${x}" cy="274" rx="${w.loaf?23:19}" ry="${w.loaf?13:11}" fill="${w.loaf?'#eaa95a':PEACH}" ${OUT}/>${w.loaf?`<path d="M${x-10} 269q5-5 9-3M${x+2} 269q5-4 8-1" stroke="#ffe0ad" stroke-width="4" stroke-linecap="round" fill="none"/>`:''}`;
+  const U='M98 194Q74 262 84 280H216Q226 262 202 194Z',hand=x=>`<circle cx="${x}" cy="${x<150?250:236}" r="11" fill="${PEACH}" ${OUT}/>`;
+  const body=w.yukata?`<path d="${U}" fill="#3557c9" ${OUT}/>${burst(103,263,10,GOLD)}${burst(197,263,10,'#ff8bd0')}<path d="M124 196L152 224 176 196" fill="${PEACH}" stroke="#fff" stroke-width="8"/><path d="M126 194L160 228M178 194L148 226" ${THIN}/><path d="M90 226H210L213 250H87Z" fill="#ff5fa8" ${OUT}/><path d="M89 238H211" stroke="#ffd75e" stroke-width="4"/>${bow(238,1)}
+      <path d="M100 200Q66 220 62 244L88 252Q98 232 112 220Z" fill="#3557c9" ${OUT}/>${hand(72)}<path d="M200 200Q236 212 246 222L230 246Q210 236 190 222Z" fill="#3557c9" ${OUT}/>${sparkler}${hand(238)}`
+    :`<path d="M106 190Q88 262 106 276L194 276Q212 262 194 190Z" fill="${PEACH}" ${OUT}/><ellipse cx="150" cy="240" rx="27" ry="30" fill="#fff5fa"/><path d="M108 200q42 20 84 0l-2-10h-80z" fill="${INK}" opacity=".13"/>`;
+  const ears=`<path d="M76 122L82 50Q86 42 95 48L140 86Z" fill="${fur}" ${OUT}/><path d="M91 94l4-28 24 20z" fill="${inner}"/><path d="M224 122L218 50Q214 42 205 48L160 86Z" fill="${fur}" ${OUT}/><path d="M209 94l-4-28-24 20z" fill="${inner}"/>`;
+  const head=full?`<g transform="translate(0 -26)">${ears}</g>
+      <path d="M44 96Q30 44 92 48 150 32 208 48 270 44 256 96 250 110 252 122V196Q252 216 232 216H68Q48 216 48 196V122Q50 110 44 96Z" fill="#c9792f" ${OUT}/><path d="M60 94Q52 62 96 64 150 50 204 64 248 62 240 94 234 108 236 122V190Q236 200 226 200H74Q64 200 64 190V122Q66 108 60 94Z" fill="#ffe0a6"/><ellipse cx="150" cy="142" rx="74" ry="52" fill="${PEACH}" ${OUT}/>
+      ${w.eyes?eyes(34,138,.78):[118,182].map(x=>`<ellipse cx="${x}" cy="140" rx="14" ry="15" fill="#fff" ${THIN}/><path d="M${x-14} 140a14 15 0 0 0 28 0z" fill="#b05ad6"/><ellipse cx="${x}" cy="143" rx="5" ry="7" fill="${INK}"/><path d="M${x-14} 138Q${x} 118 ${x+14} 138Z" fill="${PEACH}" ${THIN}/><path d="M${x-16} 138H${x+16}" ${OUT}/>`).join('')}${cheeks(w.eyes?90:96,w.eyes?168:164,w.eyes?8:13)}${nose(168,!w.eyes)}${butter(182,66,1)}`
+    :`${ears}<path d="${HEAD}" fill="${PEACH}"/><path d="M68 144Q68 204 150 204 232 204 232 144 226 186 150 188 78 186 68 144Z" fill="${INK}" opacity=".09"/><path d="${HEAD}" fill="none" ${OUT}/><path d="M92 104Q108 92 126 90" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+      <path d="M54 154l${w.eyes?20:28} 5M56 175l${w.eyes?22:27}-5M246 154l-${w.eyes?20:28} 5M244 175l-${w.eyes?22:27}-5" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${w.eyes?eyes(37,142,.92):shut}${cheeks(w.eyes?93:92,w.eyes?181:172,w.eyes?9:13)}${nose(w.eyes?178:172)}${hat(150,68)}`;
+  return `${floor}<path d="${tail}" fill="none" stroke="${INK}" stroke-width="27" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${fur}" stroke-width="17" stroke-linecap="round"/>${body}${foot(124)}${foot(176)}${head}${w.yukata?(full?hair(70,64):hair(88,84)):full?'':blossom(212,72,1.7)}${w.loaf?steam(full?16:44,104)+steam(full?284:256,104):''}`;
+}
+// The garden around it. It is drawn past both sides of its 1200 by 520, for wide screens; a phone shows the middle.
+function drawCafe(){
+  const bloom=(x,y,s,c='#ffa8cf',d='#ff8bbd')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-120 34Q-158 6-124-26-124-70-76-66-48-108 0-86 46-110 78-70 128-72 126-26 158 4 122 36 86 62 44 44 4 68-40 46-84 62-120 34Z" fill="${d}"/><path d="M-112 18Q-148-6-116-32-114-70-72-66-46-102 0-84 44-104 74-68 116-68 114-30 138-6 108 14 70 34 36 18 0 38-38 18-76 34-112 18Z" fill="${c}"/>${[[-80,-30],[-30,-58],[30,-52],[82,-28],[0,-10],[-50,6],[52,2],[104,6],[-104,8]].map(([a,b],i)=>blossom(a,b,i%2?.8:1.05,i%3?'#fff':'#ffe3f0')).join('')}</g>`;
+  const trunk=(x,w)=>`<path d="M${x-w} 474Q${x-w*.4} 380 ${x-w*.7} 300L${x-w*2.4} 220M${x} 330L${x+w*2.6} 226" fill="none" stroke="#6b3a55" stroke-width="${w}" stroke-linecap="round"/><path d="M${x-w*1.4} 478Q${x-w*.7} 380 ${x-w} 290L${x+w*.6} 290Q${x+w*.3} 390 ${x+w*1.3} 478Z" fill="#7d4663"/>`;
+  const rails='M684 372V336M742 338V300M806 326V288M870 336V300M926 368V334',light=(c,w1,w2,d)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w1}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w2}" stroke-linecap="round"/>`;
+  // the cafe itself: a counter window under a striped awning, with cat ears on the roof
+  const shop=`<g transform="translate(222 236)"><path d="M10 52L18 4Q22-4 31 2L66 34ZM168 52L160 4Q156-4 147 2L112 34Z" fill="#ff8bc2" ${OUT}/><path d="M25 32l3-14 14 13zM153 32l-3-14-14 13z" fill="#ffe3f0"/>
+    <rect x="10" y="60" width="158" height="164" fill="#fff0dc" ${OUT}/><path d="M-6 66Q-4 30 30 28H148Q182 30 184 66Z" fill="#ff8bc2" ${OUT}/>
+    <rect x="24" y="36" width="130" height="28" rx="9" fill="#fff5fa" ${THIN}/><text x="89" y="57" text-anchor="middle" font-family="Mochiy Pop One,sans-serif" font-size="19" fill="${INK}">ねこカフェ</text>
+    <rect x="24" y="104" width="130" height="58" rx="5" fill="#ffd98a" ${OUT}/><path d="M40 158v-15q0-5 5-5h16q5 0 5 5v15zM66 143q12-2 10 8-2 6-10 5" fill="#fff5fa" ${THIN}/><path d="M49 130q-5-6 0-11M59 130q-5-6 0-11" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 158l5-22h36l5 22z" fill="#ff9cc8" ${THIN}/><path d="M95 143q9 8 20 0 10 8 20 0l-3-13q-17-12-34 0z" fill="#fff5fa" ${THIN}/><circle cx="115" cy="122" r="6" fill="#ff4f6e" ${THIN}/>
+    <path d="M14 160H164V174H14Z" fill="#c98752" ${OUT}/><path d="M34 188h110M34 204h110" stroke="#eccfa8" stroke-width="5" stroke-linecap="round"/>
+    ${[0,1,2,3,4,5].map(i=>`<path d="M${-6+i*31.700} 68H${25.700+i*31.700}V88Q${9.800+i*31.700} 106 ${-6+i*31.700} 88Z" fill="${i%2?'#fff5fa':'#ff5fa8'}" ${THIN}/>`).join('')}</g>`;
+  $('cafe').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a4ff"/><stop offset=".62" stop-color="#ffd3e6"/></linearGradient><linearGradient id="pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3ea"/><stop offset="1" stop-color="#9fc4ff"/></linearGradient></defs>
+  <rect x="-1400" width="4000" height="520" fill="url(#sky)"/><circle cx="800" cy="112" r="50" fill="#fff5fa" opacity=".85"/>
+  <path d="M330 330Q500 250 556 134 600 118 646 134 706 250 880 330Z" fill="#a99be8"/><path d="M526 190Q548 156 556 134 600 118 646 134 656 158 676 190L650 178 628 204 602 180 574 204 552 178Z" fill="#fff"/>
+  <path d="M-1400 330Q-700 260 0 340 160 276 340 322 520 278 720 324 940 270 1200 334 1900 260 2600 330V520H-1400Z" fill="#c9b2f2"/><path d="M-1400 380Q-600 330 0 372 260 330 520 362 820 332 1200 376 1800 330 2600 380V520H-1400Z" fill="#9fd8b4"/>
+  <path d="M600 392Q780 356 1010 388 1130 410 1010 442 800 474 640 442 520 416 600 392Z" fill="url(#pond)" stroke="#7fc09a" stroke-width="6"/><path d="M700 412h70M860 428h90M640 424h34" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  ${light('#ff5c7a',28,18,'M664 412Q800 306 948 408')}${light('#ff5c7a',13,6,rails)}${light('#ff8095',14,7,'M676 340Q806 240 934 338')}
+  ${trunk(-190,24)}${trunk(1400,26)}${bloom(-190,170,1.45)}${bloom(-390,150,1.1,'#ffc0dc','#ffa3cb')}${bloom(1400,176,1.45)}${bloom(1610,140,1.1,'#ffc0dc','#ffa3cb')}
+  ${trunk(150,26)}${trunk(1080,24)}${bloom(96,186,1.35)}${bloom(290,104,.95,'#ffc0dc','#ffa3cb')}${bloom(1100,176,1.35)}${bloom(950,96,.8,'#ffc0dc','#ffa3cb')}
+  <path d="M-1400 476Q-600 430 0 462 300 430 620 458 900 440 1200 466 1800 430 2600 476V520H-1400Z" fill="#84c79d"/>${shop}
+  <g transform="translate(1010 392)"><path d="M-34 84h68M-14 84V44H14V84" fill="#cfc6d8" ${OUT}/><rect x="-24" y="8" width="48" height="36" rx="5" fill="#cfc6d8" ${OUT}/><rect x="-11" y="15" width="22" height="22" rx="3" fill="${GOLD}"/><path d="M-44 8Q-18-2 0-22 18-2 44 8Z" fill="#b9aec6" ${OUT}/></g>
+  <path d="M386 500L440 452H738L790 500Z" fill="#fff5fa" ${OUT}/><path d="M432 500l38-48M526 500l18-48M618 500l-4-48M700 500l-22-48M412 477h352" stroke="#ff9cc8" stroke-width="6"/>
+  <g id="kit" transform="translate(412 204)"></g>
+  <g transform="translate(712 452)"><ellipse cy="26" rx="46" ry="11" fill="#cdb4ff" ${OUT}/>${[-20,14].map((x,i)=>`<g transform="rotate(${i?14:-8})"><path d="M${x} 24V-42" stroke="#a8763e" stroke-width="5" stroke-linecap="round"/>${[['#ff9cc8',-28],['#fff',-6],['#a9dc9d',15]].map(([c,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${c}" ${THIN}/>`).join('')}</g>`).join('')}</g>
+  ${[[60,330,20],[250,226,70],[430,240,10],[470,96,40],[706,190,30],[790,460,60],[880,214,15],[960,300,80],[1150,350,0],[640,60,120],[850,484,10],[180,490,80],[-120,360,40],[1320,400,20]].map(([x,y,a],i)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${i%2?1.3:1})"><path class="petal" style="animation-delay:-${i*1.300}s" d="M0 9C-9 2-7-8-2-9L0-6 2-9C7-8 9 2 0 9Z" fill="${i%3?'#ff8bbd':'#fff'}"/></g>`).join('')}`;
+}
+drawCafe();
+// Her page counts what she just sent (kidEst, and looks still in claims) before the grown-ups' app has taken it.
+function herCloset(v,earned){return(Array.isArray(v.claims)?v.claims:[]).filter(c=>c&&c.look).sort((x,y)=>(+x.t||0)-(+y.t||0)).reduce((c,x)=>dress(c,x,earned)||c,v.closet||{})}
+function cafeNow(){const v=KID?K.v:null;if(KID&&!(v&&v.closet))return{c:{},left:0,off:true}; // a summary from before upgrades
+  const earned=KID?(v.kp||0)+kidEst(v).xp:kpEarned(),c=KID?herCloset(v,earned):S.closet||{};return{c,left:earned-kpSpent(c)}}
+function renderCafe(){
+  const{c,left,off}=cafeNow(),w=wearing(c),none={eyes:0,loaf:0,toast:0,yukata:0},kp=`🎀 ${num(Math.max(0,left))} kitty point${left===1?'':'s'}`;
+  $('kit').innerHTML=kittyArt(w);$('stage').innerHTML=kittyArt(w);
+  $('cafeKp').hidden=$('cafeGo').hidden=!!off;$('cafeKp').textContent=$('upKp').textContent=kp;
+  $('cafeGo').classList.toggle('can',LOOKS.some(l=>!(c[l.id]||{}).got&&left>=l.pts));
+  const f=document.activeElement,was=f&&f.closest&&f.closest('#ups')?['wear','on','get','back'].filter(k=>f.dataset[k]!=null).map(k=>`[data-${k}="${f.dataset[k]}"]`).join(''):'';
+  $('ups').innerHTML=LOOKS.map(l=>{const own=!!(c[l.id]||{}).got,can=left>=l.pts,pic=n=>`<svg viewBox="0 8 300 288" aria-hidden="true">${kittyArt({...none,[l.id]:n})}</svg>`;
+    return `<div class="rw" data-look="${l.id}"><h3>${l.name}</h3><span class="need">${l.d}</span><div class="opts${l.opt?'':' one'}">${(l.opt||['']).map((t,i)=>{const on=w[l.id]===i+1;
+        return own?`<button class="opt" data-wear="${l.id}" data-on="${i+1}" aria-pressed="${on}"${t?` aria-label="${t}"`:''}>${pic(i+1)}${on?'Wearing it ✓':t||'Put it on'}</button>`:`<span class="opt">${pic(i+1)}${t}</span>`}).join('')}</div>`+
+      (own?`<span class="need">Tap a picture to put it on or take it off.</span>${KID?'':`<div class="row"><button class="ghost" data-back="${l.id}">Return it for ${l.pts} points</button></div>`}`
+        :`<span class="cost">${l.pts} kitty points</span><div class="row"><button data-get="${l.id}" ${can?'':'disabled style="opacity:.45"'}>${can?'Get it':`${num(l.pts-left)} more to go`}</button></div>`)+'</div>'}).join('');
+  if(was)$('ups').querySelector(was)?.focus({preventScroll:true});
+}
+const cafeOpen=()=>{if(!$('cafeGo').hidden)open('upOv')};
+$('scene').addEventListener('click',cafeOpen);
+$('ups').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const{wear,on,get,back}=b.dataset,{c,left}=cafeNow();
+  if(wear)putOn(wear,wearing(c)[wear]===+on?0:+on);
+  if(get){const l=LOOKS.find(x=>x.id===get);if(left<l.pts)return;
+    message(l.icon,`Get ${l.name}?`,`This uses ${l.pts} of ${KID?'your':'her'} ${num(left)} kitty points. ${KID?'Your':'Her'} paw points stay the same.`,[{t:'Not yet'},{t:'Get it',hot:1,fn:()=>putOn(get,1,1)}])}
+  if(back){const l=LOOKS.find(x=>x.id===back);S.closet={...S.closet,[back]:{got:0,on:0,m:Math.max(Date.now(),(c[back].m||0)+1)}};save();toast(`Returned. She has those ${l.pts} kitty points back.`)}
+});
+function putOn(look,on,get){
+  const l=LOOKS.find(x=>x.id===look),yay=()=>{boom();toast(`${l.name}: it's on ${KID?'your':'the'} kitty!`)};
+  if(KID){kidLook(look,on).then(done=>{if(done&&get)yay()});return}
+  const c=dress(S.closet,{look,on,get,t:Date.now()},kpEarned());if(!c)return;
+  S.closet=c;save();if(get)yay();
+}
+
 // ---------- render ----------
 function setLevel(life,step=STEP){const lv=Math.floor(life/step);
   $('lvlName').textContent=LV[Math.min(lv,LV.length-1)];$('lvlNum').textContent=lv+1;
@@ -655,7 +815,7 @@ function render(){
   const sum=f=>S.log.reduce((n,e)=>ok(e)&&f(e)?n+e.pts:n,0);
   const week=sum(e=>isGain(e)&&e.t>=weekOf(Date.now())),treats=sum(e=>e.type==='spend'),paid=sum(e=>e.type==='cash');
   $('week').innerHTML=[[num(week)+' pts','Earned since Monday, '+usd(week)],[num(life)+' XP','Earned all time'],[num(treats)+' pts','Spent on treats'],[usd(paid),'Paid out in cash']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
-  drawJar();renderAim(S.rewards.find(r=>r.id===S.goal)||null,Math.max(0,a),false);
+  renderCafe();drawJar();renderAim(S.rewards.find(r=>r.id===S.goal)||null,Math.max(0,a),false);
   if($('parent').classList.contains('on'))renderParent();
   if(F.ready){kidWatch();kidSchedule()}
   renderWishes();
@@ -778,7 +938,7 @@ $('logGo').onclick=()=>{
   S.log.unshift(e);
   S.log.sort((x,y)=>y.t-x.t);
   close('logOv');yayNow=false;save();boom();
-  if(!yayNow)message('😻',e.pts||!e.xp?`+${num(e.pts)} paw points!`:`+${num(e.xp)} XP!`,`${cur.name}, ${fmtQty(q,cur.unit)}. Purr-fect job${S.kid.trim()?', '+S.kid.trim():''}!${e.xp?` That's the weekly max, so all ${num(e.xp)} XP count toward the next level.`:''}`);toast(e.pts||!e.xp?`+${num(e.pts)} points`:`+${num(e.xp)} XP`,true);
+  if(!yayNow)message('😻',e.pts||!e.xp?`+${num(e.pts)} paw points!`:`+${num(e.xp)} XP!`,`${cur.name}, ${fmtQty(q,cur.unit)}. Purr-fect job${S.kid.trim()?', '+S.kid.trim():''}!${e.xp?` That's the weekly max, so all ${num(e.xp)} XP count toward the next level.`:''} 🎀 +${num(xpOf(e))} kitty points too.`);toast(e.pts||!e.xp?`+${num(e.pts)} points`:`+${num(e.xp)} XP`,true);
 };
 
 // ---------- shop ----------
@@ -882,10 +1042,10 @@ $('copyBk').onclick=async()=>{
 };
 $('restore').onclick=()=>{
   try{const d=JSON.parse($('bkIn').value);if(!d.v||!Array.isArray(d.log))throw 0;
-    message('📦','Restore this backup?','It replaces everything here now.',[{t:'Cancel'},{t:'Restore',hot:1,fn:()=>{const keep=new Set(d.log.map(e=>e.id));d.gone=[...new Set([...(S.gone||[]),...(d.gone||[]),...S.log.map(e=>e.id).filter(id=>!keep.has(id))])].filter(id=>!keep.has(id));S=kittify(d);save(1);renderParent(true);$('bkIn').value='';toast('Backup restored')}}]);
+    message('📦','Restore this backup?','It replaces everything here now.',[{t:'Cancel'},{t:'Restore',hot:1,fn:()=>{const keep=new Set(d.log.map(e=>e.id));d.gone=[...new Set([...(S.gone||[]),...(d.gone||[]),...S.log.map(e=>e.id).filter(id=>!keep.has(id))])].filter(id=>!keep.has(id));const c={...(d.closet||S.closet)};for(const k of new Set([...Object.keys(c),...Object.keys(S.closet||{})]))c[k]={got:0,on:0,...c[k],m:Date.now()};d.closet=c;S=kittify(d);save(1);renderParent(true);$('bkIn').value='';toast('Backup restored')}}]);
   }catch(e){toast('That doesn\'t look like a backup')}
 };
-$('resetAll').onclick=()=>message('🧨','Start over?','Points, history, activities and rewards all go back to the start. Copy a backup first if you might want them.',[{t:'Keep everything',hot:1},{t:'Start over',fn:()=>{const k=S.kid,g=[...(S.gone||[]),...S.log.map(e=>e.id)];S=fresh();S.kid=k;S.gone=g;save(1);renderParent(true);toast('Fresh start')}}]);
+$('resetAll').onclick=()=>message('🧨','Start over?','Points, history, activities and rewards all go back to the start. Copy a backup first if you might want them.',[{t:'Keep everything',hot:1},{t:'Start over',fn:()=>{const k=S.kid,g=[...(S.gone||[]),...S.log.map(e=>e.id)],c=Object.keys(S.closet||{});S=fresh();S.kid=k;S.gone=g;for(const l of c)S.closet[l]={got:0,on:0,m:Date.now()};save(1);renderParent(true);toast('Fresh start')}}]);
 
 // ---------- pictures for rewards ----------
 // A dropped or picked image becomes a small JPEG (220px at most, about 10 to 25 KB) kept in the reward
@@ -995,11 +1155,11 @@ function merge(a,b){
   for(const e of [...(b.log||[]),...(a.log||[])]){const o=m.get(e.id);if(!o||(e.m||e.t)>(o.m||o.t))m.set(e.id,e)}
   const log=shrink([...m.values()].filter(e=>!g.has(e.id)).sort((x,y)=>y.t-x.t));
   const c=(a.cfgAt||0)>(b.cfgAt||0)?a:b;
-  return JSON.parse(JSON.stringify({...c,log,gone:gone.slice(-GONEMAX),updated:Math.max(a.updated||0,b.updated||0)}));
+  return JSON.parse(JSON.stringify({...c,closet:mergeLooks(a.closet,b.closet),log,gone:gone.slice(-GONEMAX),updated:Math.max(a.updated||0,b.updated||0)}));
 }
 function behind(r){
   const rl=new Map((r.log||[]).map(e=>[e.id,e])),rg=new Set(r.gone||[]);
-  return S.log.some(e=>{const o=rl.get(e.id);return o?(e.m||e.t)>(o.m||o.t):!rg.has(e.id)})||(S.gone||[]).some(x=>!rg.has(x))||(S.cfgAt||0)>(r.cfgAt||0);
+  return S.log.some(e=>{const o=rl.get(e.id);return o?(e.m||e.t)>(o.m||o.t):!rg.has(e.id)})||(S.gone||[]).some(x=>!rg.has(x))||Object.entries(S.closet||{}).some(([k,x])=>(x.m||0)>(((r.closet||{})[k]||{}).m||0))||(S.cfgAt||0)>(r.cfgAt||0);
 }
 const me=()=>(F.user&&F.user.email||'').toLowerCase();
 function pill(t){$('cloud').hidden=!t;$('cloud').textContent=t||''}
@@ -1128,7 +1288,7 @@ const ST={new:'Sent to your grown-ups 💌',seen:'Your grown-ups saw this ♡',s
 // points itself, so nothing she writes can set her balance.
 function kidSummary(){
   const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img,first})=>({id,name,icon,cost,img:okPic(img)?img:undefined,first});
-  return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),step:STEP,
+  return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),step:STEP,kp:kpEarned(),closet:S.closet||{},
     goal:g?pick(g):null,rewards:S.rewards.map(pick),
     acts:S.acts.map(({id,icon,name,pts,unit,tiers})=>({id,icon,name,pts,unit,tiers:tiersOf({unit,tiers}).length?tiersOf({unit,tiers}):undefined})),
     selfCap:capOf(),selfDay:new Date().toDateString(),selfUsed:herUsed(Date.now()),
@@ -1152,9 +1312,9 @@ function kidAbsorb(d){
   K.lastDoc=d;if(K.busy){K.again=true;return}
   const claims=Array.isArray(d.claims)?d.claims.slice(0,30):[],pk=d.pick&&typeof d.pick==='object'?d.pick:null;
   if(!claims.length&&!pk)return;
-  const took=new Set(),got=[];let cfg=false;
+  const took=new Set(),got=[],looks=[];let cfg=false,worn=0;
   for(const c of claims.slice().sort((x,y)=>(+x.t||0)-(+y.t||0))){
-    if(!c||typeof c.id!=='string')continue;took.add(c.id);
+    if(!c||typeof c.id!=='string')continue;took.add(c.id);if(c.look){looks.push(c);continue}
     const id='c'+c.id.replace(/[^A-Za-z0-9]/g,'').slice(0,12);
     if(S.log.some(e=>e.id===id)||S.gone.includes(id))continue;
     // an activity taken off the list since she tapped it is still in the last summary (only grown-ups write acts)
@@ -1165,16 +1325,20 @@ function kidAbsorb(d){
     if(e.status==='ok')fitWeek(e);
     S.log.push(e);got.push(e);
   }
+  // what she got or put on for her kitty, after the points she sent with it
+  const bought=[];for(const c of looks){const n=dress(S.closet,{...c,t:Math.min(Date.now(),+c.t||0)},kpEarned());if(!n)continue;
+    if(!((S.closet||{})[c.look]||{}).got)bought.push(LOOKS.find(l=>l.id===c.look).name);S.closet=n;worn++}
   let pr=pk&&S.rewards.find(r=>r.id===pk.id);
   // she picked a starter treat just before the shop got smaller: put it back for her
   if(pk&&!pr&&(d.rewards||[]).some(r=>r&&r.id===pk.id)){const o=STARTERS.find(r=>r.id===pk.id);if(o){pr=starter(o.id);S.rewards.push(pr);cfg=true}}
   if(pr&&S.goal!==pr.id){S.goal=pr.id;cfg=true}
   if(got.length)S.log.sort((x,y)=>y.t-x.t);
-  if(got.length||cfg)save(cfg?1:0);
+  if(got.length||cfg||worn)save(cfg?1:0);
   const who=S.kid.trim()||'She';
   if(got.length===1){const e=got[0];toast(e.status==='ok'?`${who} added ${e.name}: ${gain(e)}`:`${who} added ${e.name} (${num(e.pts)} points). Tap Count it in History.`)}
   else if(got.length)toast(`${who} added ${got.length} things. Check History.`);
   else if(cfg)toast(`${who} is saving for ${pr.name}`);
+  else if(bought.length)toast(`${who} got ${bought.join(' and ')} for her kitty`);
   K.busy=true;
   kvEdit(S.kidKey,v=>{const sum=kidSummary();K.last=JSON.stringify(sum);
     return{...sum,claims:(Array.isArray(v.claims)?v.claims:[]).filter(c=>!(c&&took.has(c.id))),pick:v.pick&&pk&&v.pick.id===pk.id&&v.pick.t===pk.t?null:(v.pick||null),updatedAt:Date.now()}})
@@ -1277,7 +1441,7 @@ function renderKid(v){
   $('bal').textContent=num(a);$('dol').textContent='$'+(a/rate).toFixed(2);setLevel((v.life||0)+est.xp,v.step||250);
   if(est.max!==Infinity)setWeek(est.weekUsed,est.max,rate);
   $('kidHello').textContent=`Hi ${K.name||'kitty'}! Here are your paw points. Keep it up!`;
-  renderNote(v.note);
+  renderNote(v.note);renderCafe();
   drawJar(goal,a);renderAim(goal,a,true);
   $('shop').innerHTML=(v.rewards||[]).slice().sort(byShop).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
     return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${num(r.cost-a)} more paw points to go`}</span>${r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('')+
@@ -1304,10 +1468,17 @@ async function kidSend(){
   $('logGo').disabled=true;yayNow=false;
   try{await kvEdit(KID,d=>{const l=Array.isArray(d.claims)?d.claims:[];if(l.length>=30)throw{code:'full'};return{claims:[...l,c]}});
     close('logOv');
-    if(now){boom();if(!yayNow)message(a.icon,`+${won}!`,`${a.name}, ${fmtQty(qq,a.unit)}. Purr-fect job!`,[{t:'Yay! Nya~',hot:1}])}
+    if(now){boom();if(!yayNow)message(a.icon,`+${won}!`,`${a.name}, ${fmtQty(qq,a.unit)}. Purr-fect job! 🎀 +${num(full)} kitty points too!`,[{t:'Yay! Nya~',hot:1}])}
     else message(a.icon,'Sent to your grown-ups!',`${a.name}, ${fmtQty(qq,a.unit)}. When a grown-up says OK, you get ${won}!`);
   }catch(x){toast(x&&x.code==='full'?'Lots of things are waiting already. Ask a grown-up to open their app.':"Couldn't send it. Try again.")}
   $('logGo').disabled=false;
+}
+// One claim per look, the newest, so trying things on can't fill the list
+async function kidLook(look,on){
+  const v=K.v,c={id:uid(),t:Date.now(),look,on,get:((v.closet||{})[look]||{}).got?0:1};
+  const put=d=>{const l=(Array.isArray(d.claims)?d.claims:[]).filter(x=>!(x&&x.look===look));if(l.length>=30)throw{code:'full'};return{claims:[...l,c]}};
+  try{renderKid({...v,...put(v)});await kvEdit(KID,put);return true}
+  catch(x){renderKid(v);toast(x&&x.code==='full'?'Lots of things are waiting already. Ask a grown-up to open their app.':"Couldn't change it. Try again.");return false}
 }
 async function kidPick(id){
   if(!K.v)return;const r=(K.v.rewards||[]).find(x=>x.id===id),g=kidGoal(K.v);if(!r||(g&&g.id===id))return;
