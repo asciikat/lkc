@@ -4,17 +4,20 @@ const {start,check,bytes,U,W,dismiss,bal}=require('./standin.js');
 const DAY=864e5,T0=Date.now()-9*DAY;
 // n entries, newest first, an hour apart and all from before this week; over[i] changes entry i
 const mk=(n,over={},tag='e')=>Array.from({length:n},(_,i)=>({id:tag+String(i).padStart(6,'0'),t:T0-i*36e5,type:'earn',name:'Did art',icon:'🎨',qty:1,unit:'time',pts:10,status:'ok',...over[i]}));
-const cafe=(log,rewards)=>({v:1,kid:'Lily',rate:20,goal:'',selfCap:10,actsV:2,tiersV:1,kitty:2,updated:T0,gone:[],log,
+const cafe=(log,rewards)=>({v:1,kid:'Lily',rate:20,goal:'',selfCap:10,weekCap:10,actsV:2,tiersV:1,simpleV:1,kitty:2,updated:T0,gone:[],log,
   acts:[{id:'b2',icon:'🎒',name:'Empty school bag',pts:5,unit:'time'},{id:'b5',icon:'🚶',name:'Walking',pts:20,unit:'hour'}],
   rewards:rewards||[{id:'r1',icon:'🍦',name:'Ice cream trip',cost:60}]});
-// the oldest entries, the first to shrink, are of every kind; entry 390 still waits for Count it
+// the oldest entries, the first to shrink, are of every kind: 393 and 392 went over the weekly max (more XP than
+// points), and 390 still waits for Count it
 const MIX={399:{type:'spend',name:'Ice cream trip',icon:'🍦',pts:60},398:{type:'cash',name:'$2 cash',icon:'💵',pts:40},397:{type:'bonus',name:'Report card',icon:'🌟',pts:50},
-  396:{type:'bonus',name:'Points taken away',icon:'⚠️',pts:-15},395:{type:'spend',name:'Sticker pack',status:'pending',pts:25},394:{pts:200},390:{pts:30,status:'pending'}};
+  396:{type:'bonus',name:'Points taken away',icon:'⚠️',pts:-15},395:{type:'spend',name:'Sticker pack',status:'pending',pts:25},394:{pts:200},
+  393:{pts:30,xp:80},392:{pts:0,xp:60},390:{pts:30,status:'pending'}};
 // what the page should show, worked out here from whole entries
 const sums=log=>{const ok=log.filter(e=>e.status==='ok'),n=(...t)=>ok.filter(e=>t.includes(e.type)).reduce((s,e)=>s+e.pts,0);
   const held=log.filter(e=>e.status==='pending'&&e.type==='spend').reduce((s,e)=>s+e.pts,0);
-  return[n('earn','bonus')-n('spend','cash')-held,n('earn'),n('spend'),n('cash')].join(' ')};
-// what the page does show: balance, all time, spent on treats, paid out (as points)
+  const xp=ok.filter(e=>e.type==='earn').reduce((s,e)=>s+(e.xp==null?e.pts:e.xp),0);
+  return[n('earn','bonus')-n('spend','cash')-held,xp,n('spend'),n('cash')].join(' ')};
+// what the page does show: balance, all time (XP), spent on treats, paid out (as points)
 const shown=p=>p.evaluate(()=>{const b=[...document.querySelectorAll('#week b')].map(x=>x.textContent);
   return[document.getElementById('bal').textContent,parseInt(b[1]),parseInt(b[2]),Math.round(parseFloat(b[3].slice(1))*20)].join(' ')});
 const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('pointquest.v1')));
@@ -97,7 +100,7 @@ const startOver=async()=>{
   check('over: 5000 entries on both',await until(async()=>await bal(B)==='50000')&&await bal(A)==='50000',await bal(B));
   await A.click('#openParent');await A.click('#resetAll');await A.click('#msgBtns button:nth-child(2)');await A.click('#closeParent');
   check('over: Start over reaches the other phone',await until(async()=>await bal(B)==='0')&&await bal(A)==='0',`${await bal(A)} / ${await bal(B)}`);
-  await add(B,'b5');const both=async()=>await bal(A)==='20'&&await bal(B)==='20',came=await until(both);await W(1500);
+  await add(B,'b7');const both=async()=>await bal(A)==='20'&&await bal(B)==='20',came=await until(both);await W(1500);
   check('over: and no old entry comes back',came&&await both(),`${await bal(A)} / ${await bal(B)}`);
 };
 
