@@ -37,7 +37,7 @@ branding (a real creator's brand).
 
 State `S` (localStorage key `pointquest.v1`, kept for older saves):
 `{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, selfCap, note,
-kitty, actsV, tiersV, weekCap, simpleV, shopV}`.
+kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV}`.
 
 - `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?, xp?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
@@ -54,7 +54,8 @@ kitty, actsV, tiersV, weekCap, simpleV, shopV}`.
   one go, `[{h, pts}]` (Bike ride: 1 h = 20, 2 h = 60, 3 h = 100, so $1, $3, $5 at 20 a dollar).
   `ptsFor(a, q)`: under the first step a share of it, between steps the step below, past the last
   the last. Each log entry is one go, so two 1-hour rides are $2, not $3.
-- `rewards[]`: `{id, icon, name, cost, img?}`. `img` is a small JPEG data URL (220 px at most, made
+- `rewards[]`: `{id, icon, name, cost, img?, first?}`. The shop shows `first` ones, then cheapest first
+  (`byShop`). `img` is a small JPEG data URL (220 px at most, made
   by `toPic`, checked by `okPic`), all of them under `PICMAX` (450,000 chars) because the cafe doc
   and her summary must stay under Firestore's 1 MiB. Log entries keep only the emoji `icon`.
 - `selfCap`: points a day her own logging counts at once (10 by default; 0 turns it off).
@@ -67,13 +68,15 @@ kitty, actsV, tiersV, weekCap, simpleV, shopV}`.
   `gone`; settings come from whichever has the newer `cfgAt`. Sync writes go through a Firestore
   transaction, so two phones logging at once both keep their entries.
 - `kittify(d)` runs on every load and merge and holds one-off migrations (flags `kitty`,
-  `actsV`, `tiersV`, `simpleV`, `shopV`). Add new migrations there behind a new flag, and give anything new a
+  `actsV`, `tiersV`, `simpleV`, `shopV`, `cardV`). Add new migrations there behind a new flag, and give anything new a
   fixed id, so that two phones migrating produce the same result. Don't raise an old flag's number: a
   phone still on the old page would undo it. Move `cfgAt` by 1 rather than to now, so a phone that
   updates late can't undo newer settings from the other one.
 - `simpleV` 1 (December 2026): the owner asked for just Bike ride, Drawing and Reading "for now".
 - `shopV` 1 (December 2026): the shop went from 16 starter treats to the five in `SMALL`. It drops only
   starters nobody touched (same name, icon and price as in `STARTERS`, no picture, not the goal).
+- `cardV` 1 (December 2026): the owner wanted a $10 Roblox card as the first reward (`CARD`, id `rb10`).
+  It costs $10 of points (200 at 20 a dollar), one full week at the weekly max. Name only, no logo.
 
 Firestore:
 

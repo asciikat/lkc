@@ -429,7 +429,9 @@ const ACTS=[
   {id:'b7',icon:'📖',name:'Reading',pts:20,unit:'hour'}];
 // The starter activities priced for a cafe's own rate: $1 an hour, and $1, $3, $5 for 1, 2, 3 hours on the bike
 const actsAt=rate=>ACTS.map(x=>({...x,pts:Math.round(x.pts*rate/20),...(x.tiers?{tiers:x.tiers.map(t=>({h:t.h,pts:Math.round(t.pts*rate/20)}))}:{})}));
-// The first 5 treats the shop starts with, from a day's worth to three full weeks (SMALL); the rest are only
+// A $10 card costs $10 of points, one full week at the weekly max. first:1 keeps it at the front of the shop.
+const CARD=rate=>({id:'rb10',icon:'🎮',name:'$10 Roblox card',cost:10*rate,first:1});
+// The other 5 treats the shop starts with, from a day's worth to three full weeks (SMALL); the rest are only
 // still here so shopV can tell a starter nobody changed from one that somebody did
 const FIRST=[
   {id:'r1',icon:'🍦',name:'Ice cream trip',cost:60},
@@ -440,7 +442,7 @@ const FIRST=[
 const STARTERS=[...FIRST,...KITTY],SMALL=['r2','r1','k6','k1','r4'];
 const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),selfCap:10,weekCap:10,
  acts:actsAt(20),actsV:2,tiersV:1,simpleV:1,
- rewards:SMALL.map(id=>({...STARTERS.find(r=>r.id===id)})),kitty:2,shopV:1,
+ rewards:[CARD(20),...SMALL.map(id=>({...STARTERS.find(r=>r.id===id)}))],kitty:2,shopV:1,cardV:1,
  log:[]});
 
 let S;
@@ -461,6 +463,8 @@ function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New 
   // icon, added, wished for, or being saved for stays.
   if(d.shopV!==1&&Array.isArray(d.rewards)){d.rewards=d.rewards.filter(r=>{const o=STARTERS.find(x=>x.id===r.id);
       return !o||SMALL.includes(r.id)||r.id===d.goal||r.img||r.name!==o.name||r.icon!==o.icon||+r.cost!==o.cost});d.shopV=1;d.cfgAt=(d.cfgAt||0)+1}
+  // cardV 1: the $10 Roblox card, first in the shop, at this cafe's rate
+  if(d.cardV!==1&&Array.isArray(d.rewards)){if(!d.rewards.some(r=>r.id==='rb10'))d.rewards.unshift(CARD(Math.max(1,Math.round(+d.rate)||20)));d.cardV=1;d.cfgAt=(d.cfgAt||0)+1}
   return d}
 kittify(S);
 let db=null,docRef=null,remoteReady=false;
@@ -510,6 +514,8 @@ const quickOf=a=>{const T=tiersOf(a);return a.unit!=='hour'?[1,2,3]:T.length?[..
 const PIC=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const okPic=s=>typeof s==='string'&&s.length<200000&&PIC.test(s);
 const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+// the shop's order: the one marked first, then cheapest first
+const byShop=(x,y)=>(y.first?1:0)-(x.first?1:0)||x.cost-y.cost;
 const picOrIcon=r=>okPic(r.img)?`<img class="pic" src="${r.img}" alt="">`:`<span class="ic">${esc(r.icon)}</span>`;
 // what she adds herself from her page: up to selfCap points a day count at once
 const capOf=()=>S.selfCap==null?10:Math.max(0,Math.round(+S.selfCap)||0);
@@ -601,7 +607,7 @@ function render(){
   const life=lifetime();setLevel(life);setWeek(weekUsed(Date.now()),weekMax(),rateNow());
   $('acts').innerHTML=S.acts.map(x=>`<button class="act" data-act="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x))}</small></button>`).join('')||'<p class="empty">Add activities in Settings.</p>';
   const rate=Math.max(1,S.rate);
-  $('shop').innerHTML=S.rewards.slice().sort((x,y)=>x.cost-y.cost).map(r=>{
+  $('shop').innerHTML=S.rewards.slice().sort(byShop).map(r=>{
     const g=r.id===S.goal,can=a>=r.cost;
     return `<div class="rw${g?' goal':''}" data-rid="${esc(r.id)}">${g?'<span class="tag">Her prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${r.cost} points</span>
     <span class="need">${can?'Ready to give!':`${r.cost-a} more points to go`}</span>
@@ -1082,7 +1088,7 @@ const ST={new:'Sent to your grown-ups 💌',seen:'Your grown-ups saw this ♡',s
 // aims for). The grown-ups' app turns them into log entries and the goal (kidAbsorb), working out the
 // points itself, so nothing she writes can set her balance.
 function kidSummary(){
-  const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img})=>({id,name,icon,cost,img:okPic(img)?img:undefined});
+  const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img,first})=>({id,name,icon,cost,img:okPic(img)?img:undefined,first});
   return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),
     goal:g?pick(g):null,rewards:S.rewards.map(pick),
     acts:S.acts.map(({id,icon,name,pts,unit,tiers})=>({id,icon,name,pts,unit,tiers:tiersOf({unit,tiers}).length?tiersOf({unit,tiers}):undefined})),
@@ -1233,7 +1239,7 @@ function renderKid(v){
   $('kidHello').textContent=`Hi ${K.name||'kitty'}! Here are your paw points. Keep it up!`;
   renderNote(v.note);
   drawJar(goal,a);renderAim(goal,a,true);
-  $('shop').innerHTML=(v.rewards||[]).slice().sort((x,y)=>x.cost-y.cost).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
+  $('shop').innerHTML=(v.rewards||[]).slice().sort(byShop).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
     return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${r.cost} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${r.cost-a} more paw points to go`}</span>${r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('')+
     `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} paw points = $1</span><span class="need">Your points are worth $${(a/rate).toFixed(2)}</span></div>`;
   const can=est.cap>0&&Array.isArray(v.acts)&&v.acts.length>0;

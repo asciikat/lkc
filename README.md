@@ -18,7 +18,8 @@ she's saving for, and a kitty bar walks toward it with a big party at ¼, ½, ¾
   at an arcade. Bike ride starts with $1 for 1 hour, $3 for 2 hours and $5 for 3 hours (20, 60
   and 100 points). In between pays the step below (1.5 hours is $1), under an hour pays a share
   (30 minutes is 50c), and past 3 hours stays $5. Two 1-hour rides are $2.
-- The shop starts small, with five treats from a couple of days' points to three full weeks: Stay up
+- The shop starts small. First comes a **$10 Roblox card** for 200 points, one full week at the weekly
+  max. Then five treats from a couple of days' points to three full weeks: Stay up
   30 min late (40), Ice cream trip (60), Anime keychain (100), Anime book or manga (220) and Giant
   kitty plushie (600). Add, rename, reprice or delete any of them.
 - **Pictures for treats**: on a computer, drag a picture onto the Kitty shop to make a new treat

@@ -26,6 +26,7 @@ await Promise.all([
 // ---- a week of logging
 (async()=>{const p=await open();
   check('new cafe: three activities',await names(p)==='Bike ride,Drawing,Reading');
+  check('Roblox card is first and costs a full week',/^\$10 Roblox card200 points/.test((await p.textContent('#shop .rw h3'))+(await p.textContent('#shop .rw .cost'))));
   await log(p,'b7',.5);check('30 minutes of reading = 10',await bal(p)==='10',await bal(p));
   await log(p,'b6',1);check('an hour of drawing = 20',await bal(p)==='30',await bal(p));
   await log(p,'b1',3);check('3-hour ride = 100',await bal(p)==='130',await bal(p));
@@ -63,9 +64,10 @@ await Promise.all([
   check('older save: no points lost, rewards kept',await bal(p)==='540'&&/Art set/.test(await p.textContent('#shop'))&&/Did art/.test(await p.textContent('#hist')),await bal(p));
   check('older save: this week counts toward $10',(await p.textContent('#wkN'))==='$4 of $10',await p.textContent('#wkN'));
   const shop=await p.$$eval('#shop [data-rid]',e=>e.map(x=>x.dataset.rid).sort().join());
-  check('smaller shop: only untouched starters go',shop==='k1,k3,k5,k8,k9,mine',shop);
+  check('smaller shop: only untouched starters go',shop==='k1,k3,k5,k8,k9,mine,rb10',shop);
+  check('older save: Roblox card first, at its own rate',(await p.textContent('#shop .rw h3'))==='$10 Roblox card'&&(await p.textContent('#shop .rw .cost'))==='100 points'&&(await S(p)).goal==='k8',await p.textContent('#shop .rw .cost'));
   await log(p,'b7',1);const s=await S(p);
-  check('older save: cfgAt moves by 1 for each change',s.cfgAt===day(-1)+2&&s.shopV===1&&s.simpleV===1&&s.selfCap===15);
+  check('older save: cfgAt moves by 1 for each change',s.cfgAt===day(-1)+3&&s.shopV===1&&s.cardV===1&&s.simpleV===1&&s.selfCap===15);
   // the other length, for anything between
   await p.click('[data-act=b7]');await p.click('#logOther');await p.click('#minus');
   check('Other length: 45 minutes',(await p.textContent('#qty'))==='45 min'&&!(await p.isVisible('#times')),await p.textContent('#logPrev'));
@@ -78,6 +80,9 @@ await Promise.all([
   await p.click('[data-act=b7]');await p.mouse.click(at.x+at.width/2,at.y+at.height/2);
   check('a tap right as the box opens logs nothing',(await S(p)).log.length===n&&await p.isVisible('#logOv'));
   await p.click('#logOv [data-close]');
+  // the card can be taken out and stays out
+  await p.click('#openParent');await p.click('#edRw [data-id=rb10] [data-del]');await p.click('#closeParent');await p.reload();
+  check('deleting the card sticks',!/Roblox/.test(await p.textContent('#shop')));
   // later changes stay
   await p.click('#openParent');await p.click('#addAct');await p.click('#closeParent');await p.reload();
   check('an activity added later stays',await names(p)==='Bike ride,Drawing,Reading,New activity',await names(p));
