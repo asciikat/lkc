@@ -31,7 +31,8 @@ branding (a real creator's brand).
   kept identical.
 - `manifest.webmanifest`, `icons/`: Add to Home Screen. The manifest has no `start_url` on purpose,
   so a home-screen icon made from her `?kid=` link keeps that link.
-- `tests/sync-test.js`: Playwright test with a stand-in Firebase (see Testing).
+- `tests/sync-test.js`, `tests/history-test.js`: Playwright tests; `tests/standin.js` is the stand-in
+  Firebase they share (see Testing).
 
 ## How the data works
 
@@ -42,6 +43,16 @@ kitty, actsV, tiersV}`.
 - `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
   `by:'her'` marks what she logged from her page; `status:'pending'` waits for Count it.
+- **Never drop a log entry**: the balance, `lifetime()` and the So far totals are sums over the whole
+  log. `save()` and `merge()` call `shrink`, which keeps the newest 400 (`WHOLE`) whole and takes only
+  `name`, `icon`, `qty` and `unit` off older ones (`slim`), so an old entry is
+  `{id, t, type, pts, status, m?, by?}`, 53 bytes instead of about 107. It keeps its id, so a phone
+  that still holds it whole can't count it twice. There is no opening total on purpose: with one, a
+  phone that was offline couldn't tell whether an old entry, or a removal, is already in it.
+- Room: the state must stay under `DOCMAX` (1,000,000 bytes by `fsSize`, Firestore's own way of
+  counting), about 9,000 entries with the pictures at `PICMAX` or 17,000 without. Past that
+  `famPush` doesn't write: the pill says "Cafe is full", the phone keeps everything, and it syncs once
+  a picture is taken off. `picFits` turns away a picture that would go over.
 - `rate` is the number of points per $1 (20 by default). Level: one per 250 lifetime points.
 - `acts[]`: `{id, icon, name, pts, unit: hour|time, tiers?}`. `tiers` is a special for longer in
   one go, `[{h, pts}]` (Bike ride: 1 h = 20, 2 h = 100, 3 h = 200, so $1, $5, $10 at 20 a dollar).
@@ -54,7 +65,9 @@ kitty, actsV, tiersV}`.
 - `note`: `{text, sticker, t}` from a grown-up, shown at the top of her page (or null).
 - The goal is `goal` (a reward id): the star on the grown-ups' shop, or her pick from her page.
 - **Settings changes must call `save(1)`**, which stamps `cfgAt`. Log changes call `save()`.
-- Removing a log entry adds its id to `gone` (that's how a removal reaches the other phone).
+- Removing a log entry adds its id to `gone` (that's how a removal reaches the other phone). `gone`
+  keeps the last 20,000 (`GONEMAX`), more than a cafe can hold, so Start over on a long history can't
+  leave entries for the other phone to bring back.
   Changing an entry in place sets `m: Date.now()`.
 - `merge(a, b)` joins two copies: the union of log entries by id (the newer `m||t` wins), minus
   `gone`; settings come from whichever has the newer `cfgAt`. Sync writes go through a Firestore
@@ -111,9 +124,10 @@ Firestore:
 ```
 npm i -g playwright   # or use a preinstalled Playwright
 node tests/sync-test.js
+node tests/history-test.js   # about 30 seconds each; they can run at the same time
 ```
 
-It opens a grown-up "phone" and her page against an in-memory stand-in for Firestore that applies
+`sync-test.js` opens a grown-up "phone" and her page against an in-memory stand-in for Firestore that applies
 the same membership rules and the same `kidviews` limits, then prints `ok` or `FAIL` for each check
 (and exits with 1 if any fail): the bike special's steps, her own logging (counts at once, then
 waits for Count it), her prize pick, the milestone party on both pages, the note, dropping
@@ -121,6 +135,13 @@ pictures, the wish list, her page not changing `bal`, a made-up claim being clam
 the link off. Screenshots of both pages at 390, 820 and 1440 px in light and dark, and of
 Settings, go to `/tmp/lkc-*.png`. The stand-in doesn't prove the real rules; the first real
 sign-in does.
+
+`history-test.js` starts from saved cafes with 400 to about 9,900 entries and compares what the page
+shows (balance, all time, spent, paid out) with sums worked out from whole entries: one phone going past
+400, Undo, two phones where one was away still holding old entries whole (and removed or counted some),
+both logging at once, a phone still on an old copy of the page cutting the cloud to 400, Start over with
+5,000 entries, and a cafe at the size limit. The stand-in refuses a document over 1 MiB, as Firestore does.
+To give a test phone saved data use `dev(..., seed)` or `open(..., edit)`, not an init script (`standin.js` says why).
 
 ## Kitty bar and milestones
 
