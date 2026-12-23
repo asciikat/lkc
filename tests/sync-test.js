@@ -1,50 +1,7 @@
-const {chromium}=require('playwright');
-const MOCK=`(()=>{const subs={};let authObj;
-window.__snap=(k,data)=>{(subs[k]||[]).forEach(cb=>cb({exists:!!data,metadata:{hasPendingWrites:false},data:()=>data}))};
-const em=()=>authObj.user&&authObj.user.email;
-const ref=(c,id)=>({id,get:async()=>{const d=await fbGet(c,id,em());if(d==='DENIED')throw{code:'permission-denied'};return{exists:!!d,data:()=>d}},
- set:async d=>{const r=await fbSet(c,id,d,em());if(r)throw{code:r}},update:async p=>{const r=await fbUpdate(c,id,p,em());if(r)throw{code:r}},
- delete:async()=>{const r=await fbDel(c,id,em());if(r)throw{code:r}},
- onSnapshot(cb,err){const k=c+'/'+id;(subs[k]=subs[k]||[]).push(cb);fbGet(c,id,em()).then(d=>{if(d==='DENIED')err&&err();else cb({exists:!!d,metadata:{hasPendingWrites:false},data:()=>d})});return()=>{subs[k]=subs[k].filter(x=>x!==cb)}}});
-const db={collection:c=>({doc:id=>ref(c,id||Math.random().toString(36).slice(2,14)),where:(f,op,v)=>({get:async()=>{const l=await fbQuery(v);return{empty:!l.length,docs:l.map(x=>({id:x.id,data:()=>x.data}))}}})}),
- runTransaction:async fn=>{let pend;await fn({get:r=>r.get(),update:(r,p)=>{pend=[r,p]}});if(pend)await pend[0].update(pend[1])}};
-authObj={user:null,onAuthStateChanged(cb){this.cb=cb;setTimeout(()=>cb(this.user))},async signInWithPopup(){this.user={email:window.__email,uid:window.__email};this.cb(this.user)},async signOut(){this.user=null;this.cb(null)}};
-window.firebase={apps:[],initializeApp(){this.apps.push(1)},auth:Object.assign(()=>authObj,{GoogleAuthProvider:class{}}),firestore:Object.assign(()=>db,{FieldValue:{arrayUnion:v=>({__op:'u',v}),arrayRemove:v=>({__op:'r',v})}})};
-})()`;
-// The same limits as kidviews in firestore.rules: without being a member, her page may change only
-// wishes (up to 40), claims (up to 30) and pick (a map or null).
-const kidOk=pt=>Object.keys(pt).every(k=>['wishes','claims','pick'].includes(k))
-  &&(!('wishes' in pt)||(Array.isArray(pt.wishes)&&pt.wishes.length<=40))
-  &&(!('claims' in pt)||(Array.isArray(pt.claims)&&pt.claims.length<=30))
-  &&(!('pick' in pt)||pt.pick===null||(typeof pt.pick==='object'&&!Array.isArray(pt.pick)));
-let fails=0;
-const check=(label,ok,extra)=>{console.log((ok?'ok    ':'FAIL  ')+label+(extra!==undefined?'  | '+extra:''));if(!ok)fails++};
+const {start,check,U,W,dismiss,log,bal}=require('./standin.js');
 (async()=>{
-const docs={cafes:{},kidviews:{}};const pages=[];
-const isMem=(c,id,e)=>{const d=docs[c][id];if(!d)return false;const cafe=c==='cafes'?d:docs.cafes[d.cafe];return !!(e&&cafe&&cafe.members.includes(e))};
-const bcast=(c,id)=>{for(const p of pages)p.evaluate(([k,d])=>window.__snap(k,d),[c+'/'+id,docs[c][id]||null]).catch(()=>{})};
-const b=await chromium.launch();
-async function dev(email,url,vp){
-  const ctx=await b.newContext({viewport:vp||{width:390,height:844}});const p=await ctx.newPage();
-  p.on('pageerror',e=>{console.log('ERR',email,e.message);fails++});
-  await p.exposeFunction('fbGet',(c,id,e)=>{const d=docs[c][id];if(!d)return null;if(c==='kidviews')return d;return isMem(c,id,e)?d:'DENIED'});
-  await p.exposeFunction('fbSet',(c,id,d,e)=>{if(c==='cafes'&&!d.members.includes(e))return'permission-denied';if(c==='kidviews'&&!(docs.cafes[d.cafe]&&docs.cafes[d.cafe].members.includes(e)))return'permission-denied';docs[c][id]=JSON.parse(JSON.stringify(d));bcast(c,id)});
-  await p.exposeFunction('fbUpdate',(c,id,pt,e)=>{const d=docs[c][id];if(!d)return'not-found';
-    if(!isMem(c,id,e)){if(!(c==='kidviews'&&kidOk(pt)))return'permission-denied'}
-    for(const[k,v]of Object.entries(pt)){if(v&&v.__op==='u'){if(!d[k].includes(v.v))d[k].push(v.v)}else if(v&&v.__op==='r')d[k]=d[k].filter(x=>x!==v.v);else d[k]=JSON.parse(JSON.stringify(v))}bcast(c,id)});
-  await p.exposeFunction('fbDel',(c,id,e)=>{if(!isMem(c,id,e))return'permission-denied';delete docs[c][id];bcast(c,id)});
-  await p.exposeFunction('fbQuery',v=>Object.entries(docs.cafes).filter(([i,d])=>d.members.includes(v)).map(([id,data])=>({id,data})));
-  await p.addInitScript(`window.__email=${JSON.stringify(email)};`+MOCK);
-  await p.goto(url);pages.push(p);return p;
-}
-const U='file://'+require('path').resolve(__dirname,'..','index.html');
-const W=ms=>new Promise(r=>setTimeout(r,ms));
-// close whatever popped up after logging: the message dialog or the milestone party
-const dismiss=async p=>{for(const s of ['#yayGo','#msgBtns button']){if(await p.isVisible(s))await p.click(s)}};
-// tap an activity, then a time
-const log=async(p,sel,h)=>{await p.click(sel);await p.click(`#times [data-q="${h}"]`);await W(300);await dismiss(p)};
+const {docs,bcast,dev,done}=await start();
 const chips=p=>p.$$eval('#times button',e=>e.map(x=>x.querySelector('b').textContent+' '+x.querySelector('small').innerText.replace(/\s+/g,' ')).join(' | '));
-const bal=p=>p.textContent('#bal');
 
 // ---- grown-up phone: share, name her, make her link
 const A=await dev('dad@gmail.com',U,{width:820,height:1180});
@@ -205,6 +162,5 @@ await A.emulateMedia({colorScheme:'light'});await A.setViewportSize({width:820,h
 // ---- turn off her link
 await A.click('#kidOff');await A.click('#msgBtns button:nth-child(2)');await W(500);
 check('her page after the link is off',/turned off/.test(await Kd.textContent('#kidHello'))&&!(await Kd.isVisible('#aim')));
-await b.close();
-console.log(fails?`\n${fails} FAILED`:'\nall passed');process.exitCode=fails?1:0;
+await done();
 })();

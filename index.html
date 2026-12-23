@@ -476,7 +476,7 @@ function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New 
     bigLog(d,true);d.bigV=1;d.bigAt=Date.now();d.cfgAt=(d.cfgAt||0)+1}
   else bigLog(d,false);
   return d}
-// big:1 on a log entry says its points are in the bigger numbers (save() puts it on new ones). One without it comes
+// big:true on a log entry says its points are in the bigger numbers (save() puts it on new ones). One without it comes
 // from a phone still on the old page: in the old numbers if that phone hadn't got the new prices yet, else already in
 // the new ones. What it should be worth now tells which; failing that, whether it is from before the change (bigAt).
 // Moving m by 1 makes the marked copy win on every phone.
@@ -485,13 +485,27 @@ function bigLog(d,all){const rate=Math.max(1,+d.rate||100);
     const full=xpOf(e),by=l=>(l||[]).find(x=>x.name===e.name),a=e.type==='earn'&&by(d.acts),w=e.type==='spend'&&by(d.rewards),
       now=a?ptsFor(a,e.qty):w?+w.cost:e.type==='cash'?(parseInt(String(e.name).slice(1))||0)*rate:0;
     if(all||(now&&now===full?false:now&&now===full*BIG?true:e.t<=(d.bigAt||0))){e.pts*=BIG;if(e.xp!=null)e.xp*=BIG}
-    e.big=1;e.m=(e.m||e.t)+1}}
+    e.big=true;e.m=(e.m||e.t)+1}}
 let db=null,docRef=null,remoteReady=false;
 const KID=(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
 if(KID)document.body.classList.add('kid');
 const K={key:'',unsub:null,wishes:[],last:'',t:0,icon:'🧸',v:null,nStk:'🌟',busy:false,noteNew:0};
 const F={cfg:window.LKC_FIREBASE,auth:null,user:null,ref:null,unsub:null,ready:false,t:0,members:[],cafe:null,state:'off'};
 S.gone=S.gone||[];
+
+// ---------- history ----------
+// No entry is ever dropped: her balance, level and the So far totals are sums over the whole log. Past the
+// newest WHOLE (the page shows 40), an entry only loses what is there to be read, about half its size.
+// It keeps its id, so merge() still counts it once however many phones hold it, whole or shrunk.
+const WHOLE=400,GONEMAX=20000;
+const slim=({name,icon,qty,unit,...e})=>e;
+const shrink=log=>log.map((e,i)=>i<WHOLE?e:slim(e));
+// Firestore takes 1 MiB (1,048,576 bytes) a document; the rest of the cafe doc gets what DOCMAX leaves.
+// That is room for about 9,000 entries with the pictures at PICMAX, 16,000 without.
+const DOCMAX=1000000,utf8=new TextEncoder();
+const fsSize=v=>typeof v==='string'?utf8.encode(v).length+1:typeof v==='number'?8:Array.isArray(v)?v.reduce((n,x)=>n+fsSize(x),0)
+  :v&&typeof v==='object'?Object.entries(v).reduce((n,[k,x])=>n+fsSize(k)+fsSize(x),0):1;
+const fit=state=>{if(fsSize(state)>DOCMAX)throw{code:'full'};return state};
 
 // ---------- money / points ----------
 const ok=e=>e.status==='ok';
@@ -547,8 +561,8 @@ let saveT;
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(cfg){
   S.updated=Date.now();if(cfg)S.cfgAt=Date.now();
-  for(const e of S.log)e.big=1;
-  if(S.log.length>400)S.log=S.log.slice(0,400);
+  for(const e of S.log)e.big=true;
+  S.log=shrink(S.log);
   store();
   if(F.ready)famSchedule();
   if(docRef&&remoteReady){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),400)}
@@ -719,7 +733,7 @@ function toast(msg,canUndo){
 const remember=()=>{undoSnap=JSON.stringify(S.log)};
 $('tUndo').onclick=()=>{if(!undoSnap)return;const old=JSON.parse(undoSnap),was=new Set(old.map(e=>e.id)),now=new Set(S.log.map(e=>e.id));
   S.gone=(S.gone||[]).filter(id=>!was.has(id)).concat([...now].filter(id=>!was.has(id)));
-  for(const e of old){const c=S.log.find(x=>x.id===e.id);if(c&&JSON.stringify(c)!==JSON.stringify(e))e.m=Date.now()}
+  for(const e of old){const c=S.log.find(x=>x.id===e.id);if(c&&c.status!==e.status)e.m=Date.now()}
   S.log=old;undoSnap=null;save();toast('Undone')};
 
 // ---------- logging ----------
@@ -879,6 +893,7 @@ $('resetAll').onclick=()=>message('🧨','Start over?','Points, history, activit
 // 1 MiB a document (her page's summary carries them too).
 const PICMAX=450000;
 const picBytes=skip=>S.rewards.reduce((n,r)=>r.id!==skip&&okPic(r.img)?n+r.img.length:n,0);
+const picFits=(img,skip)=>picBytes(skip)+img.length<=PICMAX&&fsSize(S)-picBytes()+picBytes(skip)+img.length<=DOCMAX;
 function toPic(blob){return new Promise((ok,no)=>{
   if(!blob||!/^image\//.test(blob.type||''))return no('type');
   const url=URL.createObjectURL(blob),im=new Image(),done=()=>URL.revokeObjectURL(url);
@@ -906,7 +921,7 @@ $('rwGo').onclick=()=>{
   if(!name){toast('Give the treat a name');$('rwName').focus();return}
   if(!(c>=1)){toast('Set a price in paw points');$('rwCost').focus();return}
   const img=okPic(nw.img)?nw.img:'';
-  if(img&&picBytes()+img.length>PICMAX){toast('Lots of pictures already. Take one off another treat first.');return}
+  if(img&&!picFits(img)){toast('Lots of pictures already. Take one off another treat first.');return}
   S.rewards.push({id:uid(),icon:'🎁',name,cost:c,...(img?{img}:{})});save(1);close('rwOv');
   if($('parent').classList.contains('on'))renderParent(true);toast(`${name} is in the shop`);
 };
@@ -917,7 +932,7 @@ function usePic(t,img,name){
   if(t.kind==='dlg'){nw.img=img;showNewRw();if(!$('rwName').value&&name)$('rwName').value=name;return}
   if(t.kind==='new'){openNewRw(img,name);return}
   const r=S.rewards.find(x=>x.id===t.id);if(!r)return;
-  if(picBytes(r.id)+img.length>PICMAX){toast('Lots of pictures already. Take one off another treat first.');return}
+  if(!picFits(img,r.id)){toast('Lots of pictures already. Take one off another treat first.');return}
   r.img=img;save(1);if($('parent').classList.contains('on'))renderParent(true);toast(`New picture for ${r.name}`);
 }
 // Drag and drop on a computer: onto a treat (shop or Settings) gives it that picture; anywhere
@@ -978,9 +993,9 @@ if(!KID)render();
 function merge(a,b){
   const gone=[...new Set([...(b.gone||[]),...(a.gone||[])])],g=new Set(gone),m=new Map();
   for(const e of [...(b.log||[]),...(a.log||[])]){const o=m.get(e.id);if(!o||(e.m||e.t)>(o.m||o.t))m.set(e.id,e)}
-  const log=[...m.values()].filter(e=>!g.has(e.id)).sort((x,y)=>y.t-x.t).slice(0,400);
+  const log=shrink([...m.values()].filter(e=>!g.has(e.id)).sort((x,y)=>y.t-x.t));
   const c=(a.cfgAt||0)>(b.cfgAt||0)?a:b;
-  return JSON.parse(JSON.stringify({...c,log,gone:gone.slice(-3000),updated:Math.max(a.updated||0,b.updated||0)}));
+  return JSON.parse(JSON.stringify({...c,log,gone:gone.slice(-GONEMAX),updated:Math.max(a.updated||0,b.updated||0)}));
 }
 function behind(r){
   const rl=new Map((r.log||[]).map(e=>[e.id,e])),rg=new Set(r.gone||[]);
@@ -995,10 +1010,12 @@ async function famPush(){
     let merged;
     await firebase.firestore().runTransaction(async t=>{
       const s=await t.get(F.ref);merged=merge(S,(s.exists&&s.data().state)||{});
-      t.update(F.ref,{state:merged,updatedAt:Date.now(),by:me()});
+      t.update(F.ref,{state:fit(merged),updatedAt:Date.now(),by:me()});
     });
-    S=kittify(merge(S,merged));store();render();pill('Shared ✓');
-  }catch(e){pill('Not saved yet');clearTimeout(F.t);F.t=setTimeout(famPush,20000)}
+    S=kittify(merge(S,merged));F.full=false;store();render();pill('Shared ✓');
+  }catch(e){const full=!!e&&e.code==='full';pill(full?'Cafe is full':'Not saved yet');
+    if(full&&!F.full)toast('The shared cafe is full. Take a picture off a treat in Settings to make room.');F.full=full;
+    clearTimeout(F.t);F.t=setTimeout(famPush,20000)}
 }
 function famStop(){F.ready=false;clearTimeout(F.t);if(F.unsub)F.unsub();F.unsub=null;F.ref=null;F.cafe=null;F.members=[];pill('')}
 async function famFind(){
@@ -1034,7 +1051,7 @@ async function famStart(){
   $('famStart').disabled=true;
   try{
     const ref=firebase.firestore().collection('cafes').doc();
-    await ref.set({members:[me()],owner:F.user.uid,state:JSON.parse(JSON.stringify(S)),createdAt:Date.now(),updatedAt:Date.now(),by:me()});
+    await ref.set({members:[me()],owner:F.user.uid,state:fit(JSON.parse(JSON.stringify(S))),createdAt:Date.now(),updatedAt:Date.now(),by:me()});
     localStorage.setItem('lkc.cafe',ref.id);
     await famConnect(ref.id);toast('Your cafe is shared. Now add the other grown-up.');
   }catch(e){toast("Couldn't start it: "+((e&&e.code)||'error'));F.state='err';renderFam()}
