@@ -365,7 +365,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <h2>Activities and points</h2>
     <div class="set"><label>Most she can earn in a week ($)<input id="sMax" type="number" min="0" step="1" inputmode="decimal"></label></div>
     <p class="note" style="margin:0" id="maxNote"></p>
-    <p class="note" style="margin:0">Per hour logs in 15-minute steps: Reading at 20 points an hour, so 30 minutes earns 10. A special pays more for longer in one go: Bike ride pays $1 for 1 hour, $3 for 2 hours and $5 for 3 hours. In between pays the step below.</p>
+    <p class="note" style="margin:0">Per hour logs in 15-minute steps: Reading at 100 points an hour, so 30 minutes earns 50. A special pays more for longer in one go: Bike ride pays $1 for 1 hour, $3 for 2 hours and $5 for 3 hours. In between pays the step below.</p>
     <div class="ed head"><span>Icon</span><span>Activity</span><span class="n">Points</span><span class="u">Per</span><span></span></div>
     <div id="edActs" style="display:grid;gap:10px"></div>
     <button class="ghost" id="addAct">Add activity</button>
@@ -424,13 +424,17 @@ const KITTY=[
   {id:'k10',icon:'😺',name:'Kitty pajamas',cost:500},
   {id:'k11',icon:'☕',name:'Cat café visit',cost:600}];
 const ACTS=[
-  {id:'b1',icon:'🚲',name:'Bike ride',pts:20,unit:'hour',tiers:[{h:1,pts:20},{h:2,pts:60},{h:3,pts:100}]},
-  {id:'b6',icon:'🎨',name:'Drawing',pts:20,unit:'hour'},
-  {id:'b7',icon:'📖',name:'Reading',pts:20,unit:'hour'}];
+  {id:'b1',icon:'🚲',name:'Bike ride',pts:100,unit:'hour',tiers:[{h:1,pts:100},{h:2,pts:300},{h:3,pts:500}]},
+  {id:'b6',icon:'🎨',name:'Drawing',pts:100,unit:'hour'},
+  {id:'b7',icon:'📖',name:'Reading',pts:100,unit:'hour'}];
 // The starter activities priced for a cafe's own rate: $1 an hour, and $1, $3, $5 for 1, 2, 3 hours on the bike
-const actsAt=rate=>ACTS.map(x=>({...x,pts:Math.round(x.pts*rate/20),...(x.tiers?{tiers:x.tiers.map(t=>({h:t.h,pts:Math.round(t.pts*rate/20)}))}:{})}));
-// The first 5 treats the shop starts with, from a day's worth to three full weeks (SMALL); the rest are only
-// still here so shopV can tell a starter nobody changed from one that somebody did
+const actsAt=rate=>ACTS.map(x=>({...x,pts:Math.round(x.pts*rate/100),...(x.tiers?{tiers:x.tiers.map(t=>({h:t.h,pts:Math.round(t.pts*rate/100)}))}:{})}));
+// A $10 card costs $10 of points, one full week at the weekly max. first:1 keeps it at the front of the shop.
+const CARD=rate=>({id:'rb10',icon:'🎮',name:'$10 Roblox card',cost:10*rate,first:1});
+// The other 5 treats the shop starts with, from a day's worth to three full weeks (SMALL); the rest are only
+// still here so shopV can tell a starter nobody changed from one that somebody did. Their costs, and KITTY's,
+// are from when $1 was 20 points: starter() gives one at today's numbers.
+const BIG=5,starter=id=>{const o=STARTERS.find(x=>x.id===id);return o&&{...o,cost:o.cost*BIG}};
 const FIRST=[
   {id:'r1',icon:'🍦',name:'Ice cream trip',cost:60},
   {id:'r5',icon:'🌸',name:'Kitty sticker pack',cost:50},
@@ -438,9 +442,9 @@ const FIRST=[
   {id:'r3',icon:'🎬',name:'Anime movie night',cost:80},
   {id:'r4',icon:'🐱',name:'Giant kitty plushie',cost:600}];
 const STARTERS=[...FIRST,...KITTY],SMALL=['r2','r1','k6','k1','r4'];
-const fresh=()=>({v:1,kid:'',rate:20,goal:'r4',updated:Date.now(),selfCap:10,weekCap:10,
- acts:actsAt(20),actsV:2,tiersV:1,simpleV:1,
- rewards:SMALL.map(id=>({...STARTERS.find(r=>r.id===id)})),kitty:2,shopV:1,
+const fresh=()=>({v:1,kid:'',rate:100,goal:'r4',updated:Date.now(),selfCap:50,weekCap:10,bigV:1,bigAt:Date.now(),
+ acts:actsAt(100),actsV:2,tiersV:1,simpleV:1,
+ rewards:[CARD(100),...SMALL.map(starter)],kitty:2,shopV:1,cardV:1,
  log:[]});
 
 let S;
@@ -461,8 +465,27 @@ function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New 
   // icon, added, wished for, or being saved for stays.
   if(d.shopV!==1&&Array.isArray(d.rewards)){d.rewards=d.rewards.filter(r=>{const o=STARTERS.find(x=>x.id===r.id);
       return !o||SMALL.includes(r.id)||r.id===d.goal||r.img||r.name!==o.name||r.icon!==o.icon||+r.cost!==o.cost});d.shopV=1;d.cfgAt=(d.cfgAt||0)+1}
+  // cardV 1: the $10 Roblox card, first in the shop, at this cafe's rate
+  if(d.cardV!==1&&Array.isArray(d.rewards)){if(!d.rewards.some(r=>r.id==='rb10'))d.rewards.unshift(CARD(Math.max(1,Math.round(+d.rate)||20)));d.cardV=1;d.cfgAt=(d.cfgAt||0)+1}
+  // bigV 1: bigger numbers. Everything counted in points grows 5x together (20 points for $1 became 100), so
+  // nothing changes in dollars, prizes or levels.
+  if(d.bigV!==1&&Array.isArray(d.acts)&&Array.isArray(d.rewards)){const x=n=>Math.round((+n||0)*BIG);
+    d.rate=x(Math.max(1,Math.round(+d.rate)||20));if(d.selfCap!=null)d.selfCap=x(d.selfCap);
+    for(const a of d.acts){a.pts=x(a.pts);if(Array.isArray(a.tiers))for(const t of a.tiers)t.pts=x(t.pts)}
+    for(const w of d.rewards)w.cost=x(w.cost);
+    bigLog(d,true);d.bigV=1;d.bigAt=Date.now();d.cfgAt=(d.cfgAt||0)+1}
+  else bigLog(d,false);
   return d}
-kittify(S);
+// big:true on a log entry says its points are in the bigger numbers (save() puts it on new ones). One without it comes
+// from a phone still on the old page: in the old numbers if that phone hadn't got the new prices yet, else already in
+// the new ones. What it should be worth now tells which; failing that, whether it is from before the change (bigAt).
+// Moving m by 1 makes the marked copy win on every phone.
+function bigLog(d,all){const rate=Math.max(1,+d.rate||100);
+  for(const e of d.log||[]){if(e.big)continue;
+    const full=xpOf(e),by=l=>(l||[]).find(x=>x.name===e.name),a=e.type==='earn'&&by(d.acts),w=e.type==='spend'&&by(d.rewards),
+      now=a?ptsFor(a,e.qty):w?+w.cost:e.type==='cash'?(parseInt(String(e.name).slice(1))||0)*rate:0;
+    if(all||(now&&now===full?false:now&&now===full*BIG?true:e.t<=(d.bigAt||0))){e.pts*=BIG;if(e.xp!=null)e.xp*=BIG}
+    e.big=true;e.m=(e.m||e.t)+1}}
 let db=null,docRef=null,remoteReady=false;
 const KID=(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
 if(KID)document.body.classList.add('kid');
@@ -478,7 +501,7 @@ const WHOLE=400,GONEMAX=20000;
 const slim=({name,icon,qty,unit,...e})=>e;
 const shrink=log=>log.map((e,i)=>i<WHOLE?e:slim(e));
 // Firestore takes 1 MiB (1,048,576 bytes) a document; the rest of the cafe doc gets what DOCMAX leaves.
-// That is room for about 9,000 entries with the pictures at PICMAX, 17,000 without.
+// That is room for about 9,000 entries with the pictures at PICMAX, 16,000 without.
 const DOCMAX=1000000,utf8=new TextEncoder();
 const fsSize=v=>typeof v==='string'?utf8.encode(v).length+1:typeof v==='number'?8:Array.isArray(v)?v.reduce((n,x)=>n+fsSize(x),0)
   :v&&typeof v==='object'?Object.entries(v).reduce((n,[k,x])=>n+fsSize(k)+fsSize(x),0):1;
@@ -487,6 +510,7 @@ const fit=state=>{if(fsSize(state)>DOCMAX)throw{code:'full'};return state};
 // ---------- money / points ----------
 const ok=e=>e.status==='ok';
 const isGain=e=>e.type==='earn'||e.type==='bonus';
+const num=n=>(+n||0).toLocaleString('en-US'); // 1,000
 function balance(){return S.log.reduce((n,e)=>ok(e)?n+(isGain(e)?e.pts:-e.pts):n,0)}
 function reserved(){return S.log.reduce((n,e)=>e.status==='pending'&&!isGain(e)?n+e.pts:n,0)}
 const avail=()=>balance()-reserved();
@@ -500,33 +524,36 @@ const weekUsed=t=>{const w=weekOf(t);return S.log.reduce((n,e)=>ok(e)&&e.type===
 const weekLeft=t=>Math.max(0,weekMax()-weekUsed(t));
 // Call before the entry counts (not in the log yet, or still pending)
 function fitWeek(e){const full=xpOf(e);e.pts=Math.min(full,weekLeft(e.t));if(e.pts<full)e.xp=full;else delete e.xp;return e}
-const gain=e=>e.pts>0||!e.xp?`+${e.pts}`:`+${e.xp} XP`;
-const rateNow=()=>Math.max(1,(KID&&K.v?K.v.rate:S.rate)||20);
+const gain=e=>e.pts>0||!e.xp?`+${num(e.pts)}`:`+${num(e.xp)} XP`;
+const rateNow=()=>Math.max(1,(KID&&K.v?K.v.rate:S.rate)||100);
 const usd=p=>'$'+(p/rateNow()).toFixed(2);
 const cash$=p=>'$'+(p/rateNow()).toFixed(2).replace(/\.00$/,'');
 const LV=['Tiny kitten','Curious kitten','Cat buddy','Brave kitty','Moon kitty','Star kitty','Kitty princess','Legendary cat queen'];
-const STEP=250;
+const STEP=1250;
 const fmtQty=(q,u)=>u==='hour'?(q<1?Math.round(q*60)+' min':(q%1? q.toFixed(2).replace(/0$/,'')+' hours':q+(q===1?' hour':' hours'))):(q+(q===1?' time':' times'));
-// A special pays more for longer in one go: steps like {h:2,pts:100}. Under the first step she
+// A special pays more for longer in one go: steps like {h:2,pts:300}. Under the first step she
 // gets a share of it; between steps, the step below; past the last, the last.
 const tiersOf=a=>a&&a.unit==='hour'&&Array.isArray(a.tiers)?a.tiers.map(s=>({h:+s.h,pts:Math.max(0,Math.round(+s.pts)||0)})).filter(s=>s.h>0).sort((x,y)=>x.h-y.h):[];
 function ptsFor(a,q){const T=tiersOf(a);if(!T.length)return Math.round(a.pts*q);
   if(q<T[0].h-1e-9)return Math.round(T[0].pts*q/T[0].h);
   return T.reduce((p,s)=>q>=s.h-1e-9?Math.max(p,s.pts):p,0)}
+kittify(S); // here, not where S is loaded, because it uses the helpers above
 const nextStep=(a,q)=>tiersOf(a).find(s=>s.h>q+1e-9);
 const clampQ=(a,q)=>a.unit==='hour'?Math.min(12,Math.max(.25,Math.round((+q||1)*4)/4)):Math.min(20,Math.max(1,Math.round(+q||1)));
 const hrs=h=>h+(h===1?' hour':' hours');
 // Under each activity button: what it pays, in dollars for the grown-ups and points for her
-const actSmall=(x,kid)=>{const T=tiersOf(x),n=p=>kid?String(p):cash$(p);return T.length?`Up to ${n(Math.max(...T.map(s=>s.pts)))}`:`${n(x.pts)} ${x.unit==='hour'?'an hour':'each'}`};
+const actSmall=(x,kid)=>{const T=tiersOf(x),n=p=>kid?num(p):cash$(p);return T.length?`Up to ${n(Math.max(...T.map(s=>s.pts)))}`:`${n(x.pts)} ${x.unit==='hour'?'an hour':'each'}`};
 // The one-tap amounts in the log box: half the first step and then each step of a special, or the usual ones
 const quickOf=a=>{const T=tiersOf(a);return a.unit!=='hour'?[1,2,3]:T.length?[...new Set([clampQ(a,T[0].h/2),...T.map(s=>s.h)])]:[.25,.5,1,2]};
 // pictures on rewards: small JPEGs kept as data URLs in the cafe (no separate storage)
 const PIC=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const okPic=s=>typeof s==='string'&&s.length<200000&&PIC.test(s);
 const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+// the shop's order: the one marked first, then cheapest first
+const byShop=(x,y)=>(y.first?1:0)-(x.first?1:0)||x.cost-y.cost;
 const picOrIcon=r=>okPic(r.img)?`<img class="pic" src="${r.img}" alt="">`:`<span class="ic">${esc(r.icon)}</span>`;
 // what she adds herself from her page: up to selfCap points a day count at once
-const capOf=()=>S.selfCap==null?10:Math.max(0,Math.round(+S.selfCap)||0);
+const capOf=()=>S.selfCap==null?50:Math.max(0,Math.round(+S.selfCap)||0);
 const herUsed=t=>{const d=new Date(t).toDateString();return S.log.reduce((n,e)=>e.by==='her'&&e.status==='ok'&&new Date(e.t).toDateString()===d?n+xpOf(e):n,0)};
 
 // ---------- save / sync ----------
@@ -534,6 +561,7 @@ let saveT;
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(cfg){
   S.updated=Date.now();if(cfg)S.cfgAt=Date.now();
+  for(const e of S.log)e.big=true;
   S.log=shrink(S.log);
   store();
   if(F.ready)famSchedule();
@@ -544,7 +572,7 @@ window.claude?.hot?.snapshot?.(()=>S);
 
 // ---------- jar ----------
 function drawJar(goal=S.rewards.find(r=>r.id===S.goal),have=Math.max(0,avail())){
-  const p=goal?Math.min(1,have/Math.max(1,goal.cost)):Math.min(1,have/500);
+  const p=goal?Math.min(1,have/Math.max(1,goal.cost)):Math.min(1,have/(25*rateNow()));
   const top=96,bot=322,h=(bot-top)*p,y=bot-h;
   let coins='';
   const n=Math.round(p*42);
@@ -559,7 +587,7 @@ function drawJar(goal=S.rewards.find(r=>r.id===S.goal),have=Math.max(0,avail()))
   const body='M40 150 Q40 92 104 92 L196 92 Q260 92 260 150 L260 292 Q260 322 230 322 L70 322 Q40 322 40 292Z';
   const spark=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="#fff"/>`;
   const eye=x=>`<ellipse cx="${x}" cy="150" rx="15" ry="19" fill="#4a1f4f"/><ellipse cx="${x}" cy="156" rx="11" ry="10" fill="#b05ad6"/><circle cx="${x-5}" cy="142" r="6" fill="#fff"/><circle cx="${x+5}" cy="158" r="3" fill="#fff"/>`;
-  const label=goal?`${Math.min(have,goal.cost)} of ${goal.cost} to`:'Star a goal in the shop';
+  const label=goal?`${num(Math.min(have,goal.cost))} of ${num(goal.cost)} to`:'Star a goal in the shop';
   $('jar').innerHTML=`
   <defs><clipPath id="jc"><path d="${body}"/></clipPath>
   <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#ffe3f0" stop-opacity=".45"/></linearGradient></defs>
@@ -584,49 +612,49 @@ function drawJar(goal=S.rewards.find(r=>r.id===S.goal),have=Math.max(0,avail()))
   <text x="150" y="${goal?256:258}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11.5" fill="#4a1f4f">${esc(label)}</text>
   ${goal?`<text x="150" y="268" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11.5" fill="#4a1f4f">${esc(goal.name.slice(0,22))}</text>`:''}
   ${spark(22,60,1.4)}${spark(280,52,1)}${spark(14,250,.8)}${spark(150,40,.9)}`;
-  $('jar').setAttribute('aria-label',goal?`Kitty jar: ${Math.min(have,goal.cost)} of ${goal.cost} points saved for ${goal.name}`:'Kitty jar');
+  $('jar').setAttribute('aria-label',goal?`Kitty jar: ${num(Math.min(have,goal.cost))} of ${num(goal.cost)} points saved for ${goal.name}`:'Kitty jar');
 }
 
 // ---------- render ----------
-function setLevel(life){const lv=Math.floor(life/STEP);
+function setLevel(life,step=STEP){const lv=Math.floor(life/step);
   $('lvlName').textContent=LV[Math.min(lv,LV.length-1)];$('lvlNum').textContent=lv+1;
-  $('lvlBar').style.width=((life%STEP)/STEP*100)+'%';$('lvlNext').textContent=`${STEP-life%STEP} more XP to level ${lv+2}`}
+  $('lvlBar').style.width=((life%step)/step*100)+'%';$('lvlNext').textContent=`${num(step-life%step)} more XP to level ${lv+2}`}
 function setWeek(used,max,rate){const u=Math.min(used,max),full=used>=max,$$=p=>'$'+(p/rate).toFixed(2).replace(/\.00$/,'');
-  $('wkm').hidden=false;$('wkN').textContent=KID?`${u} of ${max} paw points`:`${$$(used)} of ${$$(max)}`;
+  $('wkm').hidden=false;$('wkN').textContent=KID?`${num(u)} of ${num(max)} paw points`:`${$$(used)} of ${$$(max)}`;
   $('wkBar').style.width=(max?u/max*100:100)+'%';
   $('wkMsg').textContent=full?(KID?'Weekly max reached! 🏆 Everything you do still gives XP. New paw points start on Monday.':'Weekly max reached. She still earns XP; paw points start again on Monday.')
-    :KID?`${max-u} more paw points to earn this week. XP has no limit!`:`${$$(max-u)} left to earn before Monday. XP keeps counting after that.`}
+    :KID?`${num(max-u)} more paw points to earn this week. XP has no limit!`:`${$$(max-u)} left to earn before Monday. XP keeps counting after that.`}
 const ago=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.toDateString();const y=new Date(n);y.setDate(n.getDate()-1);
   const tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   return same?'Today '+tm:(d.toDateString()===y.toDateString()?'Yesterday '+tm:d.toLocaleDateString([], {month:'short',day:'numeric'}))};
 function line(e,controls){
   const plus=isGain(e)&&e.pts>=0;
-  const desc=(e.type==='earn'?fmtQty(e.qty,e.unit):e.type==='bonus'?'Bonus':e.type==='cash'?'Paid out':'Treat')+(e.xp&&e.pts>0?` · ${e.xp} XP`:'')+(e.by==='her'?(KID?' · you added it':' · she added it'):'');
+  const desc=(e.type==='earn'?fmtQty(e.qty,e.unit):e.type==='bonus'?'Bonus':e.type==='cash'?'Paid out':'Treat')+(e.xp&&e.pts>0?` · ${num(e.xp)} XP`:'')+(e.by==='her'?(KID?' · you added it':' · she added it'):'');
   const pill=e.pill?`<span class="pill wait">${esc(e.pill)}</span>`:e.status==='pending'?`<span class="pill wait">${KID?'Waiting for a grown-up':'Not counted yet'}</span>`:e.status==='no'?'<span class="pill no">Not counted</span>':'';
-  return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?gain(e):'−'+Math.abs(e.pts)}</span>${controls||''}</li>`;
+  return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?gain(e):'−'+num(Math.abs(e.pts))}</span>${controls||''}</li>`;
 }
 function render(){
   const name=S.kid.trim();
   $('title').textContent=name?name+"'s Little Kitty Cafe":'Little Kitty Cafe';
   document.title=name?name+"'s Little Kitty Cafe":'Little Kitty Cafe';
   const b=balance(),a=avail();
-  $('bal').textContent=a;
+  $('bal').textContent=num(a);
   $('dol').textContent=usd(a);
   const life=lifetime();setLevel(life);setWeek(weekUsed(Date.now()),weekMax(),rateNow());
   $('acts').innerHTML=S.acts.map(x=>`<button class="act" data-act="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x))}</small></button>`).join('')||'<p class="empty">Add activities in Settings.</p>';
   const rate=Math.max(1,S.rate);
-  $('shop').innerHTML=S.rewards.slice().sort((x,y)=>x.cost-y.cost).map(r=>{
+  $('shop').innerHTML=S.rewards.slice().sort(byShop).map(r=>{
     const g=r.id===S.goal,can=a>=r.cost;
-    return `<div class="rw${g?' goal':''}" data-rid="${esc(r.id)}">${g?'<span class="tag">Her prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${r.cost} points</span>
-    <span class="need">${can?'Ready to give!':`${r.cost-a} more points to go`}</span>
+    return `<div class="rw${g?' goal':''}" data-rid="${esc(r.id)}">${g?'<span class="tag">Her prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} points</span>
+    <span class="need">${can?'Ready to give!':`${num(r.cost-a)} more points to go`}</span>
     <div class="row"><button data-buy="${esc(r.id)}" ${can?'':'disabled style="opacity:.45"'}>Give it</button><button class="ghost" data-goal="${esc(r.id)}" aria-label="Make ${esc(r.name)} her prize" aria-pressed="${g}">${g?'★':'☆'}</button></div></div>`}).join('')+
-    `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} points = $1</span><span class="need">${a>=rate?`Up to $${Math.floor(a/rate)} can be paid out`:`${rate-a} more points for $1`}</span><div class="row"><button data-cash ${a>=rate?'':'disabled style="opacity:.45"'}>Pay out cash</button></div></div>`+
+    `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} points = $1</span><span class="need">${a>=rate?`Up to $${Math.floor(a/rate)} can be paid out`:`${num(rate-a)} more points for $1`}</span><div class="row"><button data-cash ${a>=rate?'':'disabled style="opacity:.45"'}>Pay out cash</button></div></div>`+
     `<div class="rw add"><span class="ic">🖼️</span><h3>New treat</h3><span class="need">${FINE?'Drag a picture here from your computer, or click Add a treat.':'Tap Add a treat and pick a picture for it.'}</span><div class="row"><button data-newrw>Add a treat</button></div></div>`;
   $('didQ').textContent=name?`What did ${name} do?`:'What did she do?';
   $('hist').innerHTML=S.log.slice(0,40).map(e=>line(e,(e.status==='pending'?`<button class="ghost" data-ok="${esc(e.id)}">Count it</button>`:'')+`<button class="x" data-rm="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">✕</button>`)).join('')||'<li class="empty">Tap an activity above when she does something great. It shows up here.</li>';
   const sum=f=>S.log.reduce((n,e)=>ok(e)&&f(e)?n+e.pts:n,0);
   const week=sum(e=>isGain(e)&&e.t>=weekOf(Date.now())),treats=sum(e=>e.type==='spend'),paid=sum(e=>e.type==='cash');
-  $('week').innerHTML=[[week+' pts','Earned since Monday, '+usd(week)],[life+' XP','Earned all time'],[treats+' pts','Spent on treats'],[usd(paid),'Paid out in cash']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
+  $('week').innerHTML=[[num(week)+' pts','Earned since Monday, '+usd(week)],[num(life)+' XP','Earned all time'],[num(treats)+' pts','Spent on treats'],[usd(paid),'Paid out in cash']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
   drawJar();renderAim(S.rewards.find(r=>r.id===S.goal)||null,Math.max(0,a),false);
   if($('parent').classList.contains('on'))renderParent();
   if(F.ready){kidWatch();kidSchedule()}
@@ -643,13 +671,13 @@ function renderAim(goal,have,kid){
   $('aimPic').innerHTML=has?picOrIcon(goal):'<span class="ic">🎯</span>';
   $('aimK').textContent=has?(kid?"You're saving for":`${who} is saving for`):'No prize picked yet';
   $('aimName').textContent=has?goal.name:(kid?'Pick a prize to aim for!':'Pick a prize for her to aim for');
-  $('aimN').textContent=has?`${Math.min(have,goal.cost)} / ${goal.cost}`:'';
+  $('aimN').textContent=has?`${num(Math.min(have,goal.cost))} / ${num(goal.cost)}`:'';
   if(!has){$('aimMsg').textContent=kid?'Tap ☆ Aim for this on a treat in the shop.':'Tap ☆ on a treat in the Kitty shop.';return}
   const p=Math.min(100,have/Math.max(1,goal.cost)*100),left=goal.cost-have;
   $('kFill').style.width=p+'%';$('kCat').style.left=p+'%';
   $('kCat').textContent=p>=100?'😻':p>=75?'😸':p>=50?'😺':'🐱';
   $('kbar').querySelectorAll('.ms').forEach((m,i)=>m.classList.toggle('on',p>=MS[i]));
-  $('aimMsg').textContent=left<=0?(kid?'You have enough! Go tell a grown-up! 🎉':`${who} has enough! Tap Give it in the shop.`):(kid?`${left} more paw points to go!`:`${left} more points to go (${usd(left)})`);
+  $('aimMsg').textContent=left<=0?(kid?'You have enough! Go tell a grown-up! 🎉':`${who} has enough! Tap Give it in the shop.`):(kid?`${num(left)} more paw points to go!`:`${num(left)} more points to go (${usd(left)})`);
   msCheck(goal,have,kid);
 }
 $('aimPick').onclick=()=>$('shopBand').scrollIntoView({behavior:still.matches?'auto':'smooth'});
@@ -665,13 +693,13 @@ function msCheck(goal,have,kid){
 }
 function celebrate(m,goal,have,kid){
   const nm=goal.name,name=S.kid.trim(),who=name||'She',left=Math.max(0,goal.cost-have);
-  const T=kid?{25:['A QUARTER OF THE WAY!!',`Nya~! You've saved ${have} paw points for ${nm}. Keep going, superstar kitty!`],
+  const T=kid?{25:['A QUARTER OF THE WAY!!',`Nya~! You've saved ${num(have)} paw points for ${nm}. Keep going, superstar kitty!`],
       50:['HALFWAY THERE!!!',`Purr-fect! You're halfway to ${nm}!`],
-      75:['ALMOST THERE!!!',`Only ${left} more paw points until ${nm}! So close!`],
+      75:['ALMOST THERE!!!',`Only ${num(left)} more paw points until ${nm}! So close!`],
       100:['YOU DID IT!!!',`You have enough paw points for ${nm}! Go tell a grown-up!`]}
-    :{25:['A QUARTER OF THE WAY!!',`${who} has saved ${have} points toward ${nm}.`],
+    :{25:['A QUARTER OF THE WAY!!',`${who} has saved ${num(have)} points toward ${nm}.`],
       50:['HALFWAY THERE!!!',`${who} is halfway to ${nm}!`],
-      75:['ALMOST THERE!!!',`Only ${left} more points until ${nm}!`],
+      75:['ALMOST THERE!!!',`Only ${num(left)} more points until ${nm}!`],
       100:[(name?name.toUpperCase():'SHE')+' DID IT!!!',`${who} has enough for ${nm}. Tap Give it in the shop when it's time.`]};
   if(m===100&&okPic(goal.img))$('yayC').innerHTML=`<img class="bigpic" src="${goal.img}" alt="">`;else $('yayC').textContent={25:'😺',50:'😸',75:'😻',100:'🏆'}[m];
   $('yayT').textContent=T[m][0];$('yayB').textContent=T[m][1];
@@ -719,17 +747,17 @@ function worth(n){const est=KID&&K.v?kidEst(K.v):null,full=ptsFor(cur,n),left=KI
   return{full,p,left,asks:!!est&&full>est.left}}
 function showQty(){
   $('times').hidden=more;$('logMore').hidden=!more;$('logOther').hidden=more;$('logGo').hidden=!more;
-  const say=w=>w.p<w.full?(w.p?`${w.p} ${KID?'paw ':''}points + ${w.full} XP`:`${w.full} XP`):KID?`${w.p} paw points`:`${w.p} points (${cash$(w.p)})`;
+  const say=w=>w.p<w.full?(w.p?`${num(w.p)} ${KID?'paw ':''}points + ${num(w.full)} XP`:`${num(w.full)} XP`):KID?`${num(w.p)} paw points`:`${num(w.p)} points (${cash$(w.p)})`;
   const w=worth(q),ns=nextStep(cur,q);let h='';
   if(!more){
     $('times').innerHTML=quickOf(cur).map(n=>{const x=worth(n);return `<button data-q="${n}"><b>${fmtQty(n,cur.unit)}</b><small>${say(x)}${x.asks?'<br>a grown-up checks it':''}</small></button>`}).join('');
     if(!w.left)h=KID?"This week's paw points are full! You still get all the XP.":`She already reached the ${cash$(weekMax())} weekly max. This counts as XP.`;
   }else{
     $('qty').textContent=fmtQty(q,cur.unit);$('logPrev').textContent='= '+say(w);
-    h=ns?`Keep going! ${hrs(ns.h)} in one go = ${ns.pts} ${KID?'paw ':''}points (${cash$(ns.pts)})`:'';
-    if(w.p<w.full)h=KID?`${w.p?'This fills':'You already filled'} this week's paw points! You still get all ${w.full} XP.`
+    h=ns?`Keep going! ${hrs(ns.h)} in one go = ${num(ns.pts)} ${KID?'paw ':''}points (${cash$(ns.pts)})`:'';
+    if(w.p<w.full)h=KID?`${w.p?'This fills':'You already filled'} this week's paw points! You still get all ${num(w.full)} XP.`
       :`${w.p?'This reaches':'She already reached'} the ${cash$(weekMax())} weekly max. The rest counts as XP.`;
-    if(w.asks)h=`A grown-up checks this one first, then you get ${w.p?w.p+' paw points':w.full+' XP'}.`;
+    if(w.asks)h=`A grown-up checks this one first, then you get ${w.p?num(w.p)+' paw points':num(w.full)+' XP'}.`;
   }
   $('logHint').hidden=!h;$('logHint').textContent=h;
 }
@@ -750,12 +778,12 @@ $('logGo').onclick=()=>{
   S.log.unshift(e);
   S.log.sort((x,y)=>y.t-x.t);
   close('logOv');yayNow=false;save();boom();
-  if(!yayNow)message('😻',e.pts||!e.xp?`+${e.pts} paw points!`:`+${e.xp} XP!`,`${cur.name}, ${fmtQty(q,cur.unit)}. Purr-fect job${S.kid.trim()?', '+S.kid.trim():''}!${e.xp?` That's the weekly max, so all ${e.xp} XP count toward the next level.`:''}`);toast(e.pts||!e.xp?`+${e.pts} points`:`+${e.xp} XP`,true);
+  if(!yayNow)message('😻',e.pts||!e.xp?`+${num(e.pts)} paw points!`:`+${num(e.xp)} XP!`,`${cur.name}, ${fmtQty(q,cur.unit)}. Purr-fect job${S.kid.trim()?', '+S.kid.trim():''}!${e.xp?` That's the weekly max, so all ${num(e.xp)} XP count toward the next level.`:''}`);toast(e.pts||!e.xp?`+${num(e.pts)} points`:`+${num(e.xp)} XP`,true);
 };
 
 // ---------- shop ----------
 let cash=1;
-const showCash=()=>{$('cAmt').textContent='$'+cash;$('cPrev').textContent=`costs ${cash*Math.max(1,S.rate)} points`};
+const showCash=()=>{$('cAmt').textContent='$'+cash;$('cPrev').textContent=`costs ${num(cash*Math.max(1,S.rate))} points`};
 $('shop').addEventListener('click',e=>{
   const am=e.target.closest('[data-aim]');if(am){if(KID)kidPick(am.dataset.aim);return}
   if(e.target.closest('[data-newrw]')){openNewRw('','');return}
@@ -763,7 +791,7 @@ $('shop').addEventListener('click',e=>{
   if(g){S.goal=S.goal===g.dataset.goal?'':g.dataset.goal;save(1);return}
   const by=e.target.closest('[data-buy]');
   if(by){const r=S.rewards.find(x=>x.id===by.dataset.buy);if(!r||avail()<r.cost)return;
-    message(okPic(r.img)?{img:r.img}:r.icon,`Give ${r.name}?`,`This uses ${r.cost} of ${avail()} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
+    message(okPic(r.img)?{img:r.img}:r.icon,`Give ${r.name}?`,`This uses ${num(r.cost)} of ${num(avail())} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
       remember();S.log.unshift({id:uid(),t:Date.now(),type:'spend',name:r.name,icon:r.icon,pts:r.cost,status:'ok'});
       if(S.goal===r.id)S.goal='';save();boom();toast(`Treat time: ${r.name}`,true)}}]);return}
   if(e.target.closest('[data-cash]')){cash=1;showCash();open('cashOv')}
@@ -796,9 +824,9 @@ function renderParent(full){
   rateNote();
   $('syncNote').textContent=remoteReady?'Saved online for this page, so it shows the same on every device you open it on. Copy a backup now and then too.':'Saved in this browser only. Copy a backup now and then, or to move to another device.';
 }
-function rateNote(){$('maxNote').textContent=`Once she has earned ${cash$(weekMax())} (${weekMax()} points) in a week, what she does still gives XP and levels, but no more money until Monday. Treats and cash both come out of these points. Bonus points you give by hand are on top.`;
+function rateNote(){$('maxNote').textContent=`Once she has earned ${cash$(weekMax())} (${num(weekMax())} points) in a week, what she does still gives XP and levels, but no more money until Monday. Treats and cash both come out of these points. Bonus points you give by hand are on top.`;
   const b=S.acts.find(a=>a.unit==='hour')||S.acts[0];
-  $('rateNote').textContent=b?`${b.name}: 2 ${b.unit==='hour'?'hours':'times'} = ${ptsFor(b,2)} points = ${usd(ptsFor(b,2))}.`:''}
+  $('rateNote').textContent=b?`${b.name}: 2 ${b.unit==='hour'?'hours':'times'} = ${num(ptsFor(b,2))} points = ${usd(ptsFor(b,2))}.`:''}
 function bindEditor(box,list,blank){
   box.addEventListener('input',e=>{
     const row=e.target.closest('[data-id]');const it=list().find(x=>x.id===row?.dataset.id);if(!it)return;
@@ -837,15 +865,15 @@ $('edRw').addEventListener('click',e=>{
   if(okPic(r.img))message({img:r.img},`Picture for ${r.name}`,'Pick a new one, or go back to the icon.',[{t:'Use the icon',fn:()=>{delete r.img;save(1);renderParent(true)}},{t:'Pick a new one',hot:1,fn:()=>choosePic({kind:'rw',id})}]);
   else choosePic({kind:'rw',id});
 });
-$('addAct').onclick=()=>{S.acts.push({id:uid(),icon:'⭐',name:'New activity',pts:10,unit:'time'});save(1);renderParent(true);$('edActs').lastElementChild.querySelector('[data-f=name]').select()};
-$('addRw').onclick=()=>{S.rewards.push({id:uid(),icon:'🎁',name:'New reward',cost:100});save(1);renderParent(true);$('edRw').lastElementChild.querySelector('[data-f=name]').select()};
+$('addAct').onclick=()=>{S.acts.push({id:uid(),icon:'⭐',name:'New activity',pts:50,unit:'time'});save(1);renderParent(true);$('edActs').lastElementChild.querySelector('[data-f=name]').select()};
+$('addRw').onclick=()=>{S.rewards.push({id:uid(),icon:'🎁',name:'New reward',cost:500});save(1);renderParent(true);$('edRw').lastElementChild.querySelector('[data-f=name]').select()};
 $('sName').oninput=e=>{S.kid=e.target.value;save(1)};
 $('sMax').oninput=e=>{const v=+e.target.value;if(e.target.value===''||!(v>=0))return;S.weekCap=Math.round(v*100)/100;save(1);rateNote()};
 $('sRate').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1){S.rate=v;save(1);rateNote()}};
 $('bGo').onclick=()=>{
   const p=Math.round(+$('bPts').value);if(!p)return;
   remember();S.log.unshift({id:uid(),t:Date.now(),type:'bonus',name:$('bWhy').value.trim()||(p>0?'Bonus points':'Points taken away'),icon:p>0?'🌟':'⚠️',pts:p,status:'ok'});
-  $('bPts').value='';$('bWhy').value='';save();renderParent(true);toast(`${p>0?'+':''}${p} points`,true);
+  $('bPts').value='';$('bWhy').value='';save();renderParent(true);toast(`${p>0?'+':''}${num(p)} points`,true);
 };
 $('copyBk').onclick=async()=>{
   const txt=JSON.stringify(S);
@@ -880,7 +908,7 @@ function nameFrom(f){let n=String(f||'');try{n=decodeURIComponent(n)}catch(e){}
   if(n.length<2||!/[a-z]{2}/i.test(n)||/^(img|image|dsc|pxl|photo|screenshot|screen shot|download|unnamed)\b/i.test(n))return '';
   return (n[0].toUpperCase()+n.slice(1)).slice(0,30)}
 let nw={img:''},picFor=null;
-function openNewRw(img,name){nw={img:img||''};$('rwName').value=name||'';$('rwCost').value=100;showNewRw();rwPrev();open('rwOv');setTimeout(()=>$('rwName').focus(),40)}
+function openNewRw(img,name){nw={img:img||''};$('rwName').value=name||'';$('rwCost').value=500;showNewRw();rwPrev();open('rwOv');setTimeout(()=>$('rwName').focus(),40)}
 function showNewRw(){const has=okPic(nw.img);
   $('rwPicBox').innerHTML=has?`<img class="bigpic" src="${nw.img}" alt="">`:'<span class="ic">🖼️</span>';
   $('rwPicNote').textContent=has?(FINE?'Click or drop another to change it':'Tap to pick a different picture'):(FINE?'Drag a picture here, or click to pick one':'Tap to pick a picture');
@@ -1099,8 +1127,8 @@ const ST={new:'Sent to your grown-ups 💌',seen:'Your grown-ups saw this ♡',s
 // aims for). The grown-ups' app turns them into log entries and the goal (kidAbsorb), working out the
 // points itself, so nothing she writes can set her balance.
 function kidSummary(){
-  const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img})=>({id,name,icon,cost,img:okPic(img)?img:undefined});
-  return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),
+  const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img,first})=>({id,name,icon,cost,img:okPic(img)?img:undefined,first});
+  return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),step:STEP,
     goal:g?pick(g):null,rewards:S.rewards.map(pick),
     acts:S.acts.map(({id,icon,name,pts,unit,tiers})=>({id,icon,name,pts,unit,tiers:tiersOf({unit,tiers}).length?tiersOf({unit,tiers}):undefined})),
     selfCap:capOf(),selfDay:new Date().toDateString(),selfUsed:herUsed(Date.now()),
@@ -1130,20 +1158,21 @@ function kidAbsorb(d){
     const id='c'+c.id.replace(/[^A-Za-z0-9]/g,'').slice(0,12);
     if(S.log.some(e=>e.id===id)||S.gone.includes(id))continue;
     // an activity taken off the list since she tapped it is still in the last summary (only grown-ups write acts)
-    const a=S.acts.find(x=>x.id===c.act)||(Array.isArray(d.acts)?d.acts.find(x=>x.id===c.act):null);if(!a)continue;
-    const q=clampQ(a,c.qty),t=Math.min(Date.now(),Math.max(Date.now()-7*864e5,+c.t||Date.now())),pts=ptsFor(a,q);
+    // (that summary's prices may be from before the bigger numbers, so go by its own rate)
+    const mine=S.acts.find(x=>x.id===c.act),a=mine||(Array.isArray(d.acts)?d.acts.find(x=>x.id===c.act):null);if(!a)continue;
+    const q=clampQ(a,c.qty),t=Math.min(Date.now(),Math.max(Date.now()-7*864e5,+c.t||Date.now())),pts=Math.round(ptsFor(a,q)*(mine?1:Math.max(1,S.rate)/Math.max(1,+d.rate||S.rate)));
     const e={id,t,type:'earn',name:a.name,icon:a.icon,qty:q,unit:a.unit,pts,status:herUsed(t)+pts<=capOf()?'ok':'pending',by:'her'};
     if(e.status==='ok')fitWeek(e);
     S.log.push(e);got.push(e);
   }
   let pr=pk&&S.rewards.find(r=>r.id===pk.id);
   // she picked a starter treat just before the shop got smaller: put it back for her
-  if(pk&&!pr&&(d.rewards||[]).some(r=>r&&r.id===pk.id)){const o=STARTERS.find(r=>r.id===pk.id);if(o){pr={...o};S.rewards.push(pr);cfg=true}}
+  if(pk&&!pr&&(d.rewards||[]).some(r=>r&&r.id===pk.id)){const o=STARTERS.find(r=>r.id===pk.id);if(o){pr=starter(o.id);S.rewards.push(pr);cfg=true}}
   if(pr&&S.goal!==pr.id){S.goal=pr.id;cfg=true}
   if(got.length)S.log.sort((x,y)=>y.t-x.t);
   if(got.length||cfg)save(cfg?1:0);
   const who=S.kid.trim()||'She';
-  if(got.length===1){const e=got[0];toast(e.status==='ok'?`${who} added ${e.name}: ${gain(e)}`:`${who} added ${e.name} (${e.pts} points). Tap Count it in History.`)}
+  if(got.length===1){const e=got[0];toast(e.status==='ok'?`${who} added ${e.name}: ${gain(e)}`:`${who} added ${e.name} (${num(e.pts)} points). Tap Count it in History.`)}
   else if(got.length)toast(`${who} added ${got.length} things. Check History.`);
   else if(cfg)toast(`${who} is saving for ${pr.name}`);
   K.busy=true;
@@ -1191,7 +1220,7 @@ function renderWishes(list){
   $('wishT').textContent=kid?'My wish list':(name?`${name}'s wish list`:'Her wish list');
   $('wishSub').textContent=kid?'Add things you would love. Your grown-ups will see them.':(w.length?'Things she would love. Put one in the shop with a price, or mark it seen.':'Nothing yet. When she adds a wish on her page it shows up here.');
   $('wishes').innerHTML=w.slice().sort((a,b)=>b.t-a.t).map(x=>{
-    const st=x.status==='shop'?`In the shop for ${x.cost} paw points!`:ST[x.status]||ST.new;
+    const st=x.status==='shop'?`In the shop for ${num(((KID?K.v&&K.v.rewards:S.rewards)||[]).find(r=>r.id==='w'+x.id)?.cost??x.cost)} paw points!`:ST[x.status]||ST.new;
     const btns=kid?(x.status==='shop'?'':`<button class="ghost" data-wrm="${esc(x.id)}">Take it off</button>`)
       :`${x.status!=='shop'?`<button data-wshop="${esc(x.id)}">Put in shop</button>`:''}${x.status==='new'?`<button class="ghost" data-wseen="${esc(x.id)}">Seen ♡</button>`:''}<button class="ghost" data-wrm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>`;
     return `<div class="rw wish"><span class="ic">${esc(x.icon)}</span><h3>${esc(x.name)}</h3>${x.why?`<span class="why">${esc(x.why)}</span>`:''}<span class="st">${esc(st)}</span><span class="need">${ago(x.t)}</span>${btns?`<div class="row">${btns}</div>`:''}</div>`}).join('')||(kid?'<div class="empty">Your wish list is empty. Add something you love!</div>':'');
@@ -1202,14 +1231,14 @@ $('wishes').addEventListener('click',e=>{
   const rm=e.target.closest('[data-wrm]'),sn=e.target.closest('[data-wseen]'),sh=e.target.closest('[data-wshop]');
   if(rm){const id=rm.dataset.wrm;wishEdit(key,l=>l.filter(x=>x.id!==id)).then(()=>toast(KID?'Taken off your list':'Removed from her list')).catch(()=>toast("Couldn't change it"))}
   if(sn){const id=sn.dataset.wseen;wishEdit(key,l=>l.map(x=>x.id===id?{...x,status:'seen'}:x)).catch(()=>toast("Couldn't change it"))}
-  if(sh){wsCur=K.wishes.find(x=>x.id===sh.dataset.wshop);if(!wsCur)return;$('wsIc').textContent=wsCur.icon;$('wsT').textContent=`Put ${wsCur.name} in the shop`;$('wsCost').value=200;wsPrev();open('wsOv')}
+  if(sh){wsCur=K.wishes.find(x=>x.id===sh.dataset.wshop);if(!wsCur)return;$('wsIc').textContent=wsCur.icon;$('wsT').textContent=`Put ${wsCur.name} in the shop`;$('wsCost').value=1000;wsPrev();open('wsOv')}
 });
 const wsPrev=()=>{const c=Math.round(+$('wsCost').value)||0;$('wsPrev').textContent=c>0?`= ${usd(c)} at your rate`:''};
 $('wsCost').oninput=wsPrev;
 $('wsGo').onclick=async()=>{
   const c=Math.round(+$('wsCost').value);if(!(c>=1)||!wsCur)return;const w=wsCur;
   S.rewards.push({id:'w'+w.id,icon:w.icon,name:w.name.slice(0,30),cost:c});save(1);close('wsOv');
-  try{await wishEdit(S.kidKey,l=>l.map(x=>x.id===w.id?{...x,status:'shop',cost:c}:x));toast(`${w.name} is in the shop for ${c} points`)}catch(e){toast('Added to the shop')}
+  try{await wishEdit(S.kidKey,l=>l.map(x=>x.id===w.id?{...x,status:'shop',cost:c}:x));toast(`${w.name} is in the shop for ${num(c)} points`)}catch(e){toast('Added to the shop')}
 };
 // her page
 const WICONS=['🧸','🐱','📖','🎨','🎀','🦄','🧋','🍰','🎮','👗','🌸','✨'];
@@ -1244,19 +1273,19 @@ const kidGoal=v=>(v.pick&&(v.rewards||[]).find(r=>r.id===v.pick.id))||v.goal||nu
 function renderKid(v){
   K.v=v;K.name=v.kid||'';
   const t=K.name?K.name+"'s Little Kitty Cafe":'Little Kitty Cafe';$('title').textContent=t;document.title=t;
-  const est=kidEst(v),a=Math.max(0,(v.bal||0)+est.add),rate=Math.max(1,v.rate||20),goal=kidGoal(v);
-  $('bal').textContent=a;$('dol').textContent='$'+(a/rate).toFixed(2);setLevel((v.life||0)+est.xp);
+  const est=kidEst(v),a=Math.max(0,(v.bal||0)+est.add),rate=Math.max(1,v.rate||100),goal=kidGoal(v);
+  $('bal').textContent=num(a);$('dol').textContent='$'+(a/rate).toFixed(2);setLevel((v.life||0)+est.xp,v.step||250);
   if(est.max!==Infinity)setWeek(est.weekUsed,est.max,rate);
   $('kidHello').textContent=`Hi ${K.name||'kitty'}! Here are your paw points. Keep it up!`;
   renderNote(v.note);
   drawJar(goal,a);renderAim(goal,a,true);
-  $('shop').innerHTML=(v.rewards||[]).slice().sort((x,y)=>x.cost-y.cost).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
-    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${r.cost} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${r.cost-a} more paw points to go`}</span>${r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('')+
+  $('shop').innerHTML=(v.rewards||[]).slice().sort(byShop).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
+    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${num(r.cost-a)} more paw points to go`}</span>${r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('')+
     `<div class="rw"><span class="ic">💵</span><h3>Cash</h3><span class="cost">${rate} paw points = $1</span><span class="need">Your points are worth $${(a/rate).toFixed(2)}</span></div>`;
   const can=est.cap>0&&Array.isArray(v.acts)&&v.acts.length>0;
   $('kSelf').hidden=!can;
   if(can){$('kacts').innerHTML=v.acts.map(x=>`<button class="act" data-kact="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x,true))}</small></button>`).join('');
-    $('kSelfNote').textContent=est.left>0?`Up to ${est.cap} paw points a day count straight away (${est.left} left today). A grown-up checks bigger things.`:`You've added ${est.cap} paw points today, wow! A grown-up checks new things.`}
+    $('kSelfNote').textContent=est.left>0?`Up to ${num(est.cap)} paw points a day count straight away (${num(est.left)} left today). A grown-up checks bigger things.`:`You've added ${num(est.cap)} paw points today, wow! A grown-up checks new things.`}
   $('histT').textContent='What I did';
   $('hist').innerHTML=[...est.list,...(v.recent||[])].map(e=>line(e)).join('')||'<li class="empty">Your adventures will show up here.</li>';
   K.wishes=v.wishes||[];renderWishes();
@@ -1271,7 +1300,7 @@ function renderNote(n){
 $('kacts').addEventListener('click',e=>{const b=e.target.closest('[data-kact]');if(!b||!K.v)return;cur=(K.v.acts||[]).find(x=>x.id===b.dataset.kact);if(cur)openLog()});
 async function kidSend(){
   if(!K.v||!cur)return;
-  const a=cur,qq=clampQ(a,q),full=ptsFor(a,qq),est=kidEst(K.v),now=full<=est.left,p=Math.min(full,est.weekLeft),won=p||!full?`${p} paw points`:`${full} XP`,c={id:uid(),t:Date.now(),act:a.id,qty:qq};
+  const a=cur,qq=clampQ(a,q),full=ptsFor(a,qq),est=kidEst(K.v),now=full<=est.left,p=Math.min(full,est.weekLeft),won=p||!full?`${num(p)} paw points`:`${num(full)} XP`,c={id:uid(),t:Date.now(),act:a.id,qty:qq};
   $('logGo').disabled=true;yayNow=false;
   try{await kvEdit(KID,d=>{const l=Array.isArray(d.claims)?d.claims:[];if(l.length>=30)throw{code:'full'};return{claims:[...l,c]}});
     close('logOv');

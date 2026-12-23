@@ -38,23 +38,24 @@ branding (a real creator's brand).
 
 State `S` (localStorage key `pointquest.v1`, kept for older saves):
 `{v, kid, rate, goal, acts[], rewards[], log[], gone[], cfgAt, updated, kidKey, selfCap, note,
-kitty, actsV, tiersV, weekCap, simpleV, shopV}`.
+kitty, actsV, tiersV, weekCap, simpleV, shopV, cardV, bigV, bigAt}`.
 
-- `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?, xp?}`.
+- `log` entries: `{id, t, type: earn|bonus|spend|cash, name, icon, qty, unit, pts, status, m?, by?, xp?, big?}`.
   The balance is the sum of `status:'ok'` entries (earn and bonus add; spend and cash subtract).
   `by:'her'` marks what she logged from her page; `status:'pending'` waits for Count it.
 - **Never drop a log entry**: the balance, `lifetime()` and the So far totals are sums over the whole
   log. `save()` and `merge()` call `shrink`, which keeps the newest 400 (`WHOLE`) whole and takes only
   `name`, `icon`, `qty` and `unit` off older ones (`slim`), so an old entry is
-  `{id, t, type, pts, status, m?, by?, xp?}`, 53 bytes instead of about 107. Any new field on an entry
+  `{id, t, type, pts, status, big, m?, by?, xp?}`, 58 bytes instead of about 112. Any new field on an entry
   stays unless you add it to `slim`; never add one that a sum or `merge()` reads. It keeps its id, so a phone
   that still holds it whole can't count it twice. There is no opening total on purpose: with one, a
   phone that was offline couldn't tell whether an old entry, or a removal, is already in it.
 - Room: the state must stay under `DOCMAX` (1,000,000 bytes by `fsSize`, Firestore's own way of
-  counting), about 9,000 entries with the pictures at `PICMAX` or 17,000 without. Past that
+  counting), about 9,000 entries with the pictures at `PICMAX` or 16,000 without. Past that
   `famPush` doesn't write: the pill says "Cafe is full", the phone keeps everything, and it syncs once
   a picture is taken off. `picFits` turns away a picture that would go over.
-- `rate` is the number of points per $1 (20 by default). Level: one per 250 XP.
+- `rate` is the number of points per $1 (100 by default). Level: one per 1,250 XP (`STEP`; it goes to
+  her page as `step`). Show points with `num()`, so 1000 reads 1,000.
 - **The weekly max**: the owner wants to pay $10 a week at most. `weekCap` is in dollars (10 by
   default), so it holds if `rate` changes. `fitWeek(e)` runs when an earn entry starts to count
   (logged, taken in from her page, or Count it) and cuts `pts` to what still fits in that entry's own
@@ -63,13 +64,14 @@ kitty, actsV, tiersV, weekCap, simpleV, shopV}`.
   the max never touches past weeks. Bonus entries are outside the max. Two phones logging at the very
   same moment (or one offline) can go one entry over.
 - `acts[]`: `{id, icon, name, pts, unit: hour|time, tiers?}`. `tiers` is a special for longer in
-  one go, `[{h, pts}]` (Bike ride: 1 h = 20, 2 h = 60, 3 h = 100, so $1, $3, $5 at 20 a dollar).
+  one go, `[{h, pts}]` (Bike ride: 1 h = 100, 2 h = 300, 3 h = 500, so $1, $3, $5 at 100 a dollar).
   `ptsFor(a, q)`: under the first step a share of it, between steps the step below, past the last
   the last. Each log entry is one go, so two 1-hour rides are $2, not $3.
-- `rewards[]`: `{id, icon, name, cost, img?}`. `img` is a small JPEG data URL (220 px at most, made
+- `rewards[]`: `{id, icon, name, cost, img?, first?}`. The shop shows `first` ones, then cheapest first
+  (`byShop`). `img` is a small JPEG data URL (220 px at most, made
   by `toPic`, checked by `okPic`), all of them under `PICMAX` (450,000 chars) because the cafe doc
   and her summary must stay under Firestore's 1 MiB. Log entries keep only the emoji `icon`.
-- `selfCap`: points a day her own logging counts at once (10 by default; 0 turns it off).
+- `selfCap`: points a day her own logging counts at once (50 by default; 0 turns it off).
 - `note`: `{text, sticker, t}` from a grown-up, shown at the top of her page (or null).
 - The goal is `goal` (a reward id): the star on the grown-ups' shop, or her pick from her page.
 - **Settings changes must call `save(1)`**, which stamps `cfgAt`. Log changes call `save()`.
@@ -81,13 +83,20 @@ kitty, actsV, tiersV, weekCap, simpleV, shopV}`.
   `gone`; settings come from whichever has the newer `cfgAt`. Sync writes go through a Firestore
   transaction, so two phones logging at once both keep their entries.
 - `kittify(d)` runs on every load and merge and holds one-off migrations (flags `kitty`,
-  `actsV`, `tiersV`, `simpleV`, `shopV`). Add new migrations there behind a new flag, and give anything new a
+  `actsV`, `tiersV`, `simpleV`, `shopV`, `cardV`, `bigV`). Add new migrations there behind a new flag, and give anything new a
   fixed id, so that two phones migrating produce the same result. Don't raise an old flag's number: a
   phone still on the old page would undo it. Move `cfgAt` by 1 rather than to now, so a phone that
   updates late can't undo newer settings from the other one.
 - `simpleV` 1 (December 2026): the owner asked for just Bike ride, Drawing and Reading "for now".
 - `shopV` 1 (December 2026): the shop went from 16 starter treats to the five in `SMALL`. It drops only
   starters nobody touched (same name, icon and price as in `STARTERS`, no picture, not the goal).
+- `cardV` 1 (December 2026): the owner wanted a $10 Roblox card as the first reward (`CARD`, id `rb10`).
+  It costs $10 of points (1,000 at 100 a dollar), one full week at the weekly max. Name only, no logo.
+- `bigV` 1 (December 2026): bigger numbers, more fun for a kid who plays games. Everything in points grew 5x
+  together (20 for $1 became 100), so nothing changed in dollars or levels. `FIRST` and `KITTY` keep their old
+  costs because `shopV` compares with them; `starter(id)` gives one at today's. Log entries carry `big: true`
+  once their points are in the new numbers. `bigLog` sorts out entries without it (from a phone still on the
+  old page) by what they should be worth now, or else by whether they are from before `bigAt`.
 
 Firestore:
 

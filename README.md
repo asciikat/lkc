@@ -8,23 +8,24 @@ she's saving for, and a kitty bar walks toward it with a big party at ¼, ½, ¾
 
 - **Two taps to log**: tap an activity at the top, then a time (15 min, 30 min, 1 hour, 2 hours).
   **Other length** has the rest, in 15-minute steps.
-- Activities pay **per hour** or **each time**, for today, yesterday or 2 days ago. It starts with just three: Bike ride, Drawing and Reading, each 20 points ($1) an
+- Activities pay **per hour** or **each time**, for today, yesterday or 2 days ago. It starts with just three: Bike ride, Drawing and Reading, each 100 points ($1) an
   hour. Change them in Settings.
-- **Weekly max**: what she does earns up to $10 a week (200 points), Monday to Sunday. After that it
+- **Weekly max**: what she does earns up to $10 a week (1,000 points), Monday to Sunday. After that it
   still gives **XP**, so her level keeps going up, but no more money until Monday. Treats and cash
   both come out of the same points. Bonus points you give by hand are on top. Change the max in
   Settings → Activities and points.
 - A per-hour activity can have a **special** that pays more for longer **in one go**, like tickets
-  at an arcade. Bike ride starts with $1 for 1 hour, $3 for 2 hours and $5 for 3 hours (20, 60
-  and 100 points). In between pays the step below (1.5 hours is $1), under an hour pays a share
+  at an arcade. Bike ride starts with $1 for 1 hour, $3 for 2 hours and $5 for 3 hours (100, 300
+  and 500 points). In between pays the step below (1.5 hours is $1), under an hour pays a share
   (30 minutes is 50c), and past 3 hours stays $5. Two 1-hour rides are $2.
-- The shop starts small, with five treats from a couple of days' points to three full weeks: Stay up
-  30 min late (40), Ice cream trip (60), Anime keychain (100), Anime book or manga (220) and Giant
-  kitty plushie (600). Add, rename, reprice or delete any of them.
+- The shop starts small. First comes a **$10 Roblox card** for 1,000 points, one full week at the weekly
+  max. Then five treats from a couple of days' points to three full weeks: Stay up
+  30 min late (200), Ice cream trip (300), Anime keychain (500), Anime book or manga (1,100) and Giant
+  kitty plushie (3,000). Add, rename, reprice or delete any of them.
 - **Pictures for treats**: on a computer, drag a picture onto the Kitty shop to make a new treat
   with it, or onto a treat to change its picture. On iPad or phone, tap **Add a treat**, or 🖼️
   next to a reward in Settings. Pictures are shrunk to small thumbnails so the cafe stays fast.
-- **Points for $1** sets the cash rate (20 by default, so 50 points is worth $2.50).
+- **Points for $1** sets the cash rate (100 by default, so 250 points is worth $2.50).
 - **History** lists everything, each with ✕ to remove a mistake (and Undo). **So far** shows
   points earned this week and all time, spent on treats and paid out in cash.
 - **Settings** has her name, the rate, the weekly max, activities, rewards, bonus or take-away points, and
@@ -59,7 +60,7 @@ Once the cafe is shared, Settings → **Her own view** → **Make her link** giv
 (`…/lkc/?kid=…`) for her iPad or phone. Her page shows her paw points and what they're worth, the
 kitty jar and bar, the treats and what she did, plus:
 
-- **What did you do today?** She taps what she did. Up to 10 paw points a day count straight away
+- **What did you do today?** She taps what she did. Up to 50 paw points a day count straight away
   (change it in Settings → Her own view, or 0 to turn it off). Anything bigger, like a 3-hour bike
   ride, shows on your phone as "Not counted yet" until you tap **Count it** in History.
 - **Aim for this** on any treat picks the prize she's saving for (you can still star one too).
